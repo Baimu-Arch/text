@@ -1,6 +1,6 @@
 /* 皮肤绘制（精简版）：仅临时替换角色配色并恢复；不绘制光环/羽翼/粒子/残影等额外特效 */
 (function () {
-  const R = {}; const PAL_KEYS = ['hair', 'hairDark', 'cloth', 'clothDark', 'lower', 'accent', 'skin', 'skinDark', 'trim', 'collar', 'cuff', 'pattern', 'patternColor', 'outfit', 'pin', 'eye', 'marks', 'skinFace', 'skinCloth'];
+  const R = {}; const PAL_KEYS = ['hair', 'hairDark', 'cloth', 'clothDark', 'lower', 'accent', 'skin', 'skinDark', 'trim', 'collar', 'cuff', 'pattern', 'patternColor', 'outfit', 'pin', 'eye', 'marks', 'skinFace', 'skinCloth', 'weapon', 'atk', 'katanaGrip'];
   // 用较深的衣装底色衬托发色与少量点缀色。
   const STYLES = {
     campus: ['#e6e8f0', '#34445e', '#b8d6eb', 'school'],
@@ -21,9 +21,11 @@
   }
   R.styleOf = function (skin) {
     if (!skin || skin.id === 'base') return null;
-    if (!skin.palette && !skin.palettes) return {};
+    if (!skin.palette && !skin.palettes && !skin.rig) return {};
     const original = paletteOf(skin) || {}, style = STYLES[skin.series];
-    if (!style || skin.palettes) return { ...original, pattern: 'none' };
+    // 专属皮肤的绘制覆写（例如李季风执剑皮肤的原版 katana 武器 / 挥斩姿态 / 银发玄衣配色）
+    const extra = skin.rig || {};
+    if (!style || skin.palettes) return { ...original, pattern: 'none', ...extra };
     const [hair, cloth, accent, outfit] = style;
     const darken = (hex, factor) => {
       const n = parseInt(hex.slice(1), 16);
@@ -32,7 +34,7 @@
     };
     return { hair, hairDark: darken(hair, .76), cloth, clothDark: darken(cloth, .64),
       lower: darken(cloth, .83), accent, trim: accent, collar: darken(cloth, .80),
-      cuff: accent, pin: accent, pattern: 'none', outfit };
+      cuff: accent, pin: accent, pattern: 'none', outfit, ...extra };
   };
   function skinOf(g) {
     if (!g || !window.SKIN_SYSTEM) return null;
@@ -62,6 +64,34 @@
     restore(RIG.CHARS[token.key], token.old);
     if (token.gc) restore(token.gc, token.oldG);
   };
+  // 非刺猬头的皮肤（如李季风·执剑宗主的银发低马尾）需要自己的额发/发帽层。
+  // 原理：原版骨架已经画了后发与马尾，这里只补被皮肤绘制覆盖掉的前发与高光。
+  function drawStyledHairCap(c, ch, y, r) {
+    const main = ch.hair || '#e8edf5', dark = ch.hairDark || '#9aa9bd';
+    c.save();
+    const gr = c.createLinearGradient(0, y - r * 1.46, 0, y + r * .38);
+    gr.addColorStop(0, main); gr.addColorStop(.52, main); gr.addColorStop(1, dark);
+    c.fillStyle = gr; c.strokeStyle = dark; c.lineWidth = r * .085; c.lineJoin = 'round';
+    // 发帽外轮廓与斜分额发；保持原版 RIG 的扁平色块 + 轻渐变。
+    c.beginPath();
+    c.moveTo(-r * .98, y + r * .20);
+    c.bezierCurveTo(-r * 1.24, y - r * .34, -r * 1.10, y - r * 1.02, -r * .56, y - r * 1.29);
+    c.bezierCurveTo(-r * .18, y - r * 1.53, r * .56, y - r * 1.54, r * .93, y - r * .89);
+    c.bezierCurveTo(r * 1.12, y - r * .52, r * 1.08, y - r * .15, r * .98, y + r * .06);
+    c.quadraticCurveTo(r * .91, y - r * .42, r * .63, y - r * .62);
+    c.quadraticCurveTo(r * .46, y - r * .30, r * .16, y - r * .46);
+    c.quadraticCurveTo(r * .12, y - r * .34, r * .02, y - r * .29);
+    c.quadraticCurveTo(-r * .18, y - r * .25, -r * .36, y - r * .52);
+    c.quadraticCurveTo(-r * .64, y - r * .24, -r * .86, y - r * .10);
+    c.quadraticCurveTo(-r * .90, y + r * .12, -r * .98, y + r * .20);
+    c.closePath(); c.fill(); c.stroke();
+    // 发束高光：冰银至浅蓝的细微提亮。
+    c.strokeStyle = '#ffffff'; c.globalAlpha = .42; c.lineWidth = r * .065; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(-r * .62, y - r * 1.00); c.quadraticCurveTo(-r * .16, y - r * 1.30, r * .35, y - r * 1.18); c.stroke();
+    c.globalAlpha = .25;
+    c.beginPath(); c.moveTo(-r * .76, y - r * .78); c.quadraticCurveTo(-r * .53, y - r * 1.06, -r * .08, y - r * 1.17); c.stroke();
+    c.restore();
+  }
   // 皮肤面部使用曲线眼形、虹膜高光和分层发束。
   R.drawStyledHead = function (c, ch, y, r) {
     if (!ch.skinFace) return false;
@@ -94,7 +124,7 @@
     c.beginPath(); c.moveTo(-r*.15,y+r*.55);
     c.quadraticCurveTo(0,y+r*.57,r*.15,y+r*.53); c.stroke();
     c.restore();
-    if (ch.hairType !== 'spike') { if (ch.hairType) drawHair(c, ch, y, r); return true; }
+    if (ch.hairType !== 'spike') { if (ch.hairType) drawStyledHairCap(c, ch, y, r); return true; }
     c.save();
     const hair = c.createLinearGradient(0,y-r*1.45,0,y-r*.1);
     hair.addColorStop(0,ch.hair); hair.addColorStop(.65,ch.hair); hair.addColorStop(1,ch.hairDark);

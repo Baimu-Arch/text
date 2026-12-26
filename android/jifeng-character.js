@@ -1192,7 +1192,21 @@
       const wrapped = function (c, key, rig, pose) {
         if (key === 'jifeng') {
           const actor = pose && pose._jfActor;
-          if (actor && actor._jf && actor._jf.summer) return orig.call(this, c, 'jifengSummer', rig, pose);
+          if (actor && actor._jf && actor._jf.summer) {
+            // 专属皮肤的配色与执剑造型优先：执剑宗主皮肤在夏季仍保持银发玄衣 + 金柄长刀，
+            // 季节变化继续通过火焰气息、技能特效与 HUD 表达，不把皮肤强行染成另一套色板。
+            const skinId = actor._skinId || (window.SKIN_SYSTEM && SKIN_SYSTEM.equippedForSide ? SKIN_SYSTEM.equippedForSide('jifeng', actor === A ? 'A' : 'B') : null);
+            const skin = skinId && skinId !== 'base' && window.SKIN_DB && SKIN_DB.byId ? SKIN_DB.byId[skinId] : null;
+            if (skin && skin.rig) return orig.apply(this, arguments);
+            // 夏季用暖色色板，但皮肤的武器覆写（执剑皮肤的 katana / 挥斩姿态 / 金色刀柄）继续生效
+            const baseSpec = RIG.CHARS.jifeng, summerSpec = RIG.CHARS.jifengSummer, saved = {};
+            for (const prop of ['weapon', 'atk', 'katanaGrip']) {
+              saved[prop] = summerSpec[prop];
+              summerSpec[prop] = baseSpec[prop];
+            }
+            try { return orig.call(this, c, 'jifengSummer', rig, pose); }
+            finally { for (const prop in saved) summerSpec[prop] = saved[prop]; }
+          }
         }
         return orig.apply(this, arguments);
       };
@@ -1203,4 +1217,6 @@
 
   // 数据注册发生在 game.js 初始 buildCharButtons 之后：立即重建选人界面
   safe(() => { if (typeof buildCharButtons === 'function') buildCharButtons(); });
+  // 皮肤目录（roster.js）早于本模块加载：把已经登记的李季风显示名补成正式姓名
+  safe(() => { if (typeof GameRoster !== 'undefined' && GameRoster.get('jifeng')) GameRoster.get('jifeng').name = CHAR_DATA.name; });
 })();

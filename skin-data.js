@@ -30,7 +30,9 @@
     fuzhu: [['campus', 'refined', '伏黑·冬季校服', '商城'], ['abyss', 'epic', '终焉·十种影狱', '商城 / 抽卡'], ['ink', 'legend', '一念山河·墨影式神', '商城 / 抽卡']],
     toji: [['campus', 'refined', '甚尔·体育课哨兵', '商城'], ['cyber', 'epic', '零号协议·天与义体', '商城 / 抽卡'], ['abyss', 'legend', '终焉·噬咒之刃', '商城 / 抽卡']],
     meng: [['campus', 'refined', '值日班长·秋日校服', '商城'], ['cyber', 'epic', '零号协议·霓虹术式', '商城 / 抽卡'], ['cosmos', 'legend', '星穹·幻星织者', '商城 / 抽卡']],
-    higuruma: [['campus', 'refined', '日车·冬季大衣', '商城'], ['ink', 'epic', '一念山河·处刑墨笔', '商城 / 抽卡'], ['east', 'legend', '万神·天平判官', '商城 / 抽卡']]
+    higuruma: [['campus', 'refined', '日车·冬季大衣', '商城'], ['ink', 'epic', '一念山河·处刑墨笔', '商城 / 抽卡'], ['east', 'legend', '万神·天平判官', '商城 / 抽卡']],
+    // [v0.23.0 · 李季风] 执剑皮肤：银发玄衣、金纹佩刀，使用原版 RIG 武士刀绘制（非外挂贴图/自绘）
+    jifeng: [['ink', 'legend', '一念山河·执剑宗主', 'v0.23.0 新增 · 皮肤面板直接装备']]
   };
   // 空缺神话位按角色补齐（保持每角色 ≥3、热门 ≥5）
   const MYTHIC_NAMES = { ryomen: '万神·天陨宿傩', todo: '神话·不存在的记忆', yuta: '神话·纯爱星神' };
@@ -55,6 +57,21 @@
     ryomen_king_treasure: { stageNames: ['神王·常服', '神王·黑金觉醒', '神王·终焉双面'], evolve: { stage2Damage: 360, stage3HpPct: 30 }, palettes: [{ cloth: '#181014', clothDark: '#0a0608', lower: '#2a1a20', accent: '#ffd45e', hair: '#e898a0', hairDark: '#9c4c54', trim: '#ffd45e' }, { cloth: '#20140a', clothDark: '#0c0703', lower: '#3a2410', accent: '#ffb347', hair: '#ffd0b0', hairDark: '#d98a5a', trim: '#ffe08a' }, { cloth: '#0a0610', clothDark: '#030206', lower: '#1a0c20', accent: '#ff5a3c', hair: '#fff0e0', hairDark: '#ff6a4a', trim: '#ffd45e' }] }
   };
   SKINS.forEach(s => { if (TREASURES[s.id]) Object.assign(s, TREASURES[s.id]); });
+  // 李季风专属执剑皮肤：仍是原版 RIG 素体与动作，只把武器临时切换为原版 katana，并配上银发玄衣金纹。
+  const JF_SWORD = SKINS.find(s => s.id === 'jifeng_ink_legend');
+  if (JF_SWORD) {
+    JF_SWORD.name = '一念山河·执剑宗主';
+    JF_SWORD.acquire = 'v0.23.0 新增 · 皮肤面板直接装备';
+    JF_SWORD.desc = '银发束带，玄衣金纹，掌中一柄寒锋长刀。四季风起，剑意随行。';
+    JF_SWORD.story = '【水墨江湖·一念山河】执剑宗主。原版 RIG 绘制的持剑姿态：银白长发、墨色衣衫、冰蓝暗纹与金色刀镡；出招时随原版拔刀、挥斩与收势动作显现剑光。';
+    JF_SWORD.fx = '原版 RIG 武士刀 · 银发玄衣 · 金纹刀镡 · 冰蓝衣饰。';
+    JF_SWORD.rig = {
+      weapon: 'katana', atk: 'slash', katanaGrip: '#ffd45e',
+      hair: '#e8f1ff', hairDark: '#9fb4cf', bandColor: '#ffd45e',
+      cloth: '#202b3c', clothDark: '#101724', lower: '#1b2638',
+      accent: '#8fe8ff', trim: '#ffd45e', collar: '#eef7ff', cuff: '#ffd45e', pin: '#ffd45e'
+    };
+  }
   // 全角色满级专属典藏：为尚未拥有典藏的角色补齐「黄金典藏·208之王」系列（可进化）
   const EXTRA_T = { todo: '不存在的王座', nanami: '七三·黄金契约', nobara: '鎏金·共鸣钉', fuzhu: '十影·黄金王朝', yuta: '纯爱·黄金星王', toji: '天与·黄金王者', higuruma: '天平·黄金庭王', meng: '幻梦·黄金之王' };
   Object.keys(EXTRA_T).forEach((ch, idx) => {

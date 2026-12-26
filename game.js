@@ -52641,7 +52641,7 @@ function drawMgEleph(u) {
 
 // 联机协议 / 行为版本：v1.11 起握手时比对；双端不一致直接拦住，不让开战。
 // （v1.9 改过领域对抗规则，旧版和新版混打必然不同步）
-const NET_APP_VER = '0.22.0';
+const NET_APP_VER = '0.23.0';
 const NET_SIG_URLS = [
   'wss://broker-cn.emqx.io:8084/mqtt',   // 国内节点，实测最快
   'wss://broker.emqx.io:8084/mqtt',      // 海外备用
