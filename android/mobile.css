@@ -1,0 +1,145 @@
+/* =====================================================================
+   208班蒋介石大作战 · iPhone / iOS Safari / 主屏幕 PWA 适配
+   基于当前桌面/手机通用版（新页面 + 乙骨忧太 + 已移除宿傩人数）
+   ===================================================================== */
+
+:root {
+  /* 测试时可以通过 JS 覆盖这四个变量模拟刘海 / 底部横条 */
+  --ios-safe-top: env(safe-area-inset-top, 0px);
+  --ios-safe-right: env(safe-area-inset-right, 0px);
+  --ios-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --ios-safe-left: env(safe-area-inset-left, 0px);
+}
+
+html {
+  background: #07060e;
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 主屏幕独立打开（standalone）时布局不再依赖 Safari 地址栏 */
+html.ios-pwa body { min-height: 100dvh; }
+html.ios-pwa #rotateTip .rot-update { display: none; }
+
+/* Safari 的手势 / 双击缩放通常已被 viewport + touch-action 拦住，这里再兜一层 */
+button, a, .btn, .title-btn, .chap-card, .chap-arrow, [role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- 竖屏提示：避开刘海 + 横条 ---------- */
+#rotateTip {
+  padding: max(24px, var(--ios-safe-top)) max(22px, var(--ios-safe-right))
+           max(24px, var(--ios-safe-bottom)) max(22px, var(--ios-safe-left));
+}
+#rotateTip .rot-update {
+  max-width: 360px;
+  color: #9d8fc0;
+}
+
+/* ---------- 篇章选择：刘海/横条安全区（设计稿按 1280×720 缩放，所以安全区 ×2） ---------- */
+#chapterSel .chap-wrap {
+  padding-top: calc(18px + var(--ios-safe-top));
+  padding-right: calc(36px + var(--ios-safe-right) + var(--ios-safe-right));
+  padding-bottom: calc(14px + var(--ios-safe-bottom) + var(--ios-safe-bottom));
+  padding-left: calc(36px + var(--ios-safe-left) + var(--ios-safe-left));
+}
+
+/* ---------- 暂停菜单：全屏固定层，用真实像素安全区 ---------- */
+#pausePanel {
+  padding-top: max(18px, var(--ios-safe-top));
+  padding-right: max(22px, var(--ios-safe-right));
+  padding-bottom: max(18px, var(--ios-safe-bottom));
+  padding-left: max(22px, var(--ios-safe-left));
+}
+#pausePanel .pause-shell { width: 100%; max-width: 1120px; }
+
+/* ---------- 结算 / 战绩页：安全区 + 缩放由 fitShareScale 重新计算 ---------- */
+#sharePanel .share-fit {
+  padding-top: max(10px, var(--ios-safe-top));
+  padding-right: max(10px, var(--ios-safe-right));
+  padding-bottom: max(10px, var(--ios-safe-bottom));
+  padding-left: max(10px, var(--ios-safe-left));
+}
+#shareLight .light-tip { bottom: calc(16px + var(--ios-safe-bottom)); }
+
+/* ---------- 游戏设置：安全区 ---------- */
+#keysPanel .keys-fit.ks-shell {
+  padding-top: max(12px, var(--ios-safe-top));
+  padding-right: max(16px, var(--ios-safe-right));
+  padding-bottom: max(12px, var(--ios-safe-bottom));
+  padding-left: max(16px, var(--ios-safe-left));
+}
+
+/* ---------- 设置 / 面板滚动：避免 iOS 橡皮筋把整页带着弹 ---------- */
+#keysPanel .ks-scroll,
+.share-fit,
+#chapterSel .chap-stage {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* ---------- iPhone 主屏幕模式：把「返回/刷新」等浏览器痕迹压掉 ---------- */
+html.ios-pwa #titleScreen .title-version::after {
+  content: " · PWA";
+  color: #8f81b0;
+  font-size: 0.7em;
+  letter-spacing: .12em;
+}
+
+/* ---------- 极短横屏（iPhone 横屏 + Safari 工具栏占用） ---------- */
+@media (max-height: 430px) {
+  .pause-kicker { margin-top: 8px; }
+  .pause-title { font-size: 42px; }
+  #pausePanel .pause-side { padding-top: 11px; padding-bottom: 10px; }
+  #pausePanel .pause-menu { padding-top: 11px; padding-bottom: 10px; }
+  #pausePanel .pm-btn { min-height: 42px; }
+}
+
+/* =====================================================================
+   07 · iPhone 横屏专用：把「结算战绩页」从桌面缩放稿
+        改成手机可读的响应式版式（篇章选择继续使用与桌面一致的居中卷轴布局）
+   ===================================================================== */
+@media (max-width: 960px), (max-height: 520px) {
+  /* ---------- 结算 / 战绩页：单列大卡 + 底部大按钮 ---------- */
+  #sharePanel .share-fit {
+    padding: max(6px, var(--ios-safe-top)) max(10px, var(--ios-safe-right))
+             max(6px, var(--ios-safe-bottom)) max(10px, var(--ios-safe-left));
+  }
+  #sharePanel .result-shell {
+    width: 100%; height: 100%; max-width: none; padding: 6px 10px;
+    gap: 4px; transform: none !important;
+  }
+  #sharePanel .result-top { padding-bottom: 4px; flex-shrink: 0; }
+  #sharePanel .result-brand { gap: 6px; font-size: 8px; }
+  #sharePanel .result-top-right { display: none; }
+  #sharePanel .result-main {
+    flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+    gap: 0; padding-top: 2px;
+  }
+  #sharePanel .result-side { display: none; }
+  #sharePanel .result-card {
+    flex: 0 1 460px; width: 100%; max-width: 460px; height: 100%;
+    justify-content: center; gap: 5px;
+  }
+  #sharePanel .result-card-head { display: none; }
+  #sharePanel .share-shot { flex: none; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  #sharePanel .share-zoom { display: none !important; }
+  #sharePanel .share-acts { flex: none; margin-top: 0; padding-top: 0; flex-wrap: nowrap; }
+  #sharePanel .share-acts > * + * { margin-left: 6px; margin-top: 0; }
+  #sharePanel .share-acts .btn {
+    flex: 1 1 0; min-height: 42px; height: 42px; padding: 0 8px;
+    font-size: 11.5px; letter-spacing: .06em;
+  }
+  #sharePanel .share-acts .btn i { display: none; }
+  #sharePanel .share-acts .btn span { white-space: nowrap; }
+  #sharePanel .share-hint { display: none; }
+  #sharePanel .result-foot { display: none; }
+  #sharePanel .share-loading { font-size: 11px; }
+}

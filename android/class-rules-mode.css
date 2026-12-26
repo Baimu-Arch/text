@@ -1,0 +1,155 @@
+﻿/* 《班规失控》独立样式：黑板/粉笔/试卷/紫金校园 */
+#crRoot{font-family:"Noto Serif SC","Songti SC","STSong","Microsoft YaHei",serif;color:#f4ecd8;}
+.cr-hide{display:none!important}
+#crEntry{position:relative;overflow:hidden;border-color:rgba(255,215,106,.55)!important;background:linear-gradient(110deg,rgba(62,30,96,.92),rgba(32,18,52,.94) 55%,rgba(92,63,22,.9))!important;box-shadow:0 0 26px rgba(160,100,255,.25),inset 0 0 0 1px rgba(255,224,150,.14)}
+#crEntry:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 17px,rgba(255,255,255,.045) 17px 18px);pointer-events:none}
+#crEntry strong{color:#ffe6a8;letter-spacing:4px;font-size:1.08em}
+#crEntry em{display:block;font-style:normal;font-size:10px;opacity:.72;letter-spacing:1px;margin-top:3px}
+.cr-entry-ic{margin-right:8px}
+#crLobby,#crDraft,#crResult,.cr-modal{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:radial-gradient(ellipse at 50% 20%,rgba(66,38,110,.82),rgba(13,9,24,.94) 70%)}
+#crLobby:after,#crResult:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 31px,rgba(255,255,255,.035) 31px 32px),radial-gradient(circle at 18% 16%,rgba(255,215,106,.12),transparent 36%),radial-gradient(circle at 84% 82%,rgba(158,105,255,.16),transparent 40%)}
+.cr-board{position:relative;z-index:2;width:min(860px,96vw);max-height:92vh;overflow:auto;padding:30px 34px;border-radius:18px;border:1px solid rgba(255,220,150,.3);background:linear-gradient(160deg,rgba(42,31,58,.97),rgba(25,22,34,.98));box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.05),inset 0 0 60px rgba(100,70,160,.14);}
+.cr-board:before{content:"";position:absolute;inset:9px;border:1px solid rgba(255,215,106,.11);border-radius:12px;pointer-events:none}
+.cr-kicker{font-family:"Microsoft YaHei",sans-serif;font-size:11px;letter-spacing:4px;color:#d9b86a;text-transform:uppercase;margin-bottom:8px}
+.cr-title{font-size:44px;margin:0 0 8px;letter-spacing:8px;color:#fff1d0;text-shadow:0 2px 0 #5b3a1a,0 0 28px rgba(255,205,100,.35)}
+.cr-title small{font-size:12px;letter-spacing:4px;color:#c8aaff;margin-left:12px;font-family:Georgia,serif;text-shadow:none}
+.cr-sub{margin:0 0 20px;color:#d9cee8;font-size:14px;line-height:1.8}
+.cr-form{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin:16px 0}
+.cr-form label{display:flex;flex-direction:column;gap:6px;font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#d9c89e;letter-spacing:1px}
+.cr-form select{background:#171322;color:#fff0cf;border:1px solid rgba(255,215,106,.32);border-radius:8px;padding:9px 10px;font-size:13px;outline:none}
+.cr-form .cr-check{flex-direction:row;align-items:center;gap:8px;color:#e7dcc4}
+.cr-lobby-note{font-family:"Microsoft YaHei",sans-serif;font-size:11px;color:#b9a9cc;background:rgba(255,215,106,.07);border-left:3px solid #d9b86a;padding:8px 12px;border-radius:4px;line-height:1.7}
+.cr-row{display:flex;justify-content:flex-end;gap:12px;margin-top:18px}
+.cr-btn{font-family:"Microsoft YaHei",sans-serif;font-size:13px;letter-spacing:1px;padding:11px 22px;border-radius:999px;border:1px solid rgba(255,220,150,.35);background:rgba(255,255,255,.06);color:#f4ecd8;cursor:pointer;transition:.18s}
+.cr-btn:hover{transform:translateY(-1px);filter:brightness(1.12)}
+.cr-btn.gold{background:linear-gradient(100deg,#ffe099,#d9a84e);color:#2a1a0c;border-color:#ffe7b0;font-weight:700;box-shadow:0 6px 22px rgba(240,180,80,.28)}
+.cr-btn.danger{border-color:rgba(255,140,130,.55);background:rgba(150,40,40,.32);color:#ffd9d2;padding:9px 16px;font-size:12px}
+.cr-btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.6);transform:none}
+#crSetupBadge{display:none;position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:80;background:rgba(23,15,36,.9);border:1px solid rgba(255,215,106,.35);border-radius:999px;padding:6px 18px;color:#ffe6a8;font-size:12px;letter-spacing:1px;pointer-events:none;box-shadow:0 4px 20px rgba(0,0,0,.35)}
+#crSetupBadge span{color:#cdbfe4;margin-left:10px;font-size:11px}
+/* HUD */
+#crHud{position:fixed;left:0;right:0;top:0;z-index:120;pointer-events:none;font-family:"Microsoft YaHei",sans-serif}
+#crHudTop{display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 14px 8px;background:linear-gradient(180deg,rgba(15,10,25,.86),rgba(15,10,25,0));flex-wrap:wrap}
+.cr-seal-mini{font-family:"Noto Serif SC",serif;font-weight:800;letter-spacing:3px;color:#ffe6a8;border:1px solid rgba(255,215,106,.45);padding:2px 10px;border-radius:4px;background:rgba(120,40,50,.35);transform:rotate(-2deg)}
+#crScore{font-weight:800;font-size:19px;color:#fff1cc;letter-spacing:2px;min-width:64px;text-align:center}
+#crRound{font-size:12px;color:#d9c89e}
+#crTimer{font-family:Georgia,serif;font-size:19px;color:#ffe6a8;min-width:34px;text-align:center}
+#crRules{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.cr-rule-chip{pointer-events:auto;display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;border:1px solid var(--rc,#ffd76a);background:rgba(20,14,34,.82);color:#f6ecd9;font-size:11px;cursor:pointer;font-family:"Microsoft YaHei",sans-serif}
+.cr-rule-chip b{font-weight:500;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cr-no-rule{font-size:11px;color:#bfb3d6;opacity:.8}
+#crRulesBtn{pointer-events:auto;position:fixed;right:14px;top:12px;background:rgba(20,14,34,.78);color:#ffe6a8;border:1px solid rgba(255,215,106,.4);border-radius:999px;padding:6px 12px;font-size:11px;cursor:pointer;font-family:inherit}
+#crEventBanner{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:130;background:rgba(30,18,42,.92);border:1px solid rgba(255,160,110,.6);border-radius:12px;padding:9px 20px;color:#ffe4c2;text-align:center;pointer-events:none;box-shadow:0 8px 28px rgba(0,0,0,.4);font-family:"Microsoft YaHei",sans-serif;max-width:90vw}
+#crEventBanner b{display:block;color:#ffd76a;letter-spacing:2px;font-size:14px;margin-bottom:3px}
+#crEventBanner span{font-size:12px;color:#f0dfe6}
+#crRulesList .cr-empty{color:#cbbede;line-height:1.8}
+.cr-modal .cr-board h3{margin:0 0 14px;letter-spacing:3px;color:#ffe6a8;font-size:22px}
+.cr-x{position:absolute;right:14px;top:12px;background:none;border:0;color:#d9c89e;font-size:18px;cursor:pointer}
+.cr-rule-detail{--rc:#ffd76a;border:1px solid color-mix(in srgb,var(--rc) 45%,transparent);border-left:4px solid var(--rc);border-radius:10px;padding:10px 14px;margin-bottom:10px;background:rgba(255,255,255,.035)}
+.cr-rd-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cr-rd-ic{font-size:20px}.cr-rd-head h4{margin:0;font-size:16px;color:#fff1d4}.cr-rar{font-size:10px;color:var(--rc);border:1px solid var(--rc);border-radius:999px;padding:1px 8px}.cr-oldest{font-size:10px;color:#ffb36a;margin-left:auto}
+.cr-rd-fx{margin:8px 0 4px;color:#ffe6a8;font-size:13px;font-weight:600;line-height:1.6}.cr-rule-detail p{margin:0;color:#c9bcd8;font-size:12px;line-height:1.6}
+/* 抽卡 */
+#crDraft{flex-direction:column;z-index:9500;background:radial-gradient(ellipse at 50% 30%,rgba(48,28,82,.88),rgba(9,7,16,.97) 75%)}
+.cr-draft-head{text-align:center;margin-bottom:12px;z-index:2}
+.cr-draft-head h3{margin:0 0 4px;color:#fff1d0;font-size:24px;letter-spacing:2px}
+#crDraftSub{font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#cdbde4}
+#crCards{display:flex;justify-content:center;gap:22px;perspective:1400px;z-index:2;flex-wrap:wrap}
+.cr-card{--rc:#9ec7d8;position:relative;width:228px;height:318px;border-radius:16px;border:0;padding:0;background:none;cursor:pointer;transform-style:preserve-3d;animation:crFly .55s cubic-bezier(.2,.85,.25,1.12) both;font-family:inherit;color:#f4ecd8}
+.cr-card-back,.cr-card-face{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;box-sizing:border-box;overflow:hidden}
+.cr-card-back{background:repeating-linear-gradient(135deg,#211633 0 12px,#251a3b 12px 24px);border:2px solid rgba(255,215,106,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#d9b86a;transform:rotateY(180deg);font-size:48px;font-weight:800}
+.cr-card-back small{font-size:11px;letter-spacing:4px;color:#b39bd4;margin-top:6px}
+.cr-card-face{background:linear-gradient(165deg,rgba(34,27,48,.98),rgba(19,16,28,.99));border:2px solid var(--rc);box-shadow:0 18px 40px rgba(0,0,0,.5),0 0 24px color-mix(in srgb,var(--rc) 28%,transparent),inset 0 0 40px rgba(255,255,255,.035);padding:18px 16px 14px;display:flex;flex-direction:column;animation:crFlip .72s ease .16s both}
+.cr-card.r-common .cr-card-face{box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 0 30px rgba(158,199,216,.08)}
+.cr-card.r-legend .cr-card-face{background:linear-gradient(160deg,#3c2b17,#21172e 55%,#3a2612);box-shadow:0 0 34px rgba(255,205,90,.55),0 0 80px rgba(255,180,60,.22),inset 0 0 40px rgba(255,205,90,.2);animation:crFlip .72s ease .16s both,crLegendGlow 1.8s ease-in-out .9s infinite}
+.cr-card:before{content:"";position:absolute;inset:-2px;border-radius:18px;box-shadow:0 0 0 0 transparent;transition:.2s}.cr-card:hover{z-index:3}.cr-card:hover:before{box-shadow:0 0 0 2px var(--rc),0 0 32px var(--rc)}
+.cr-card-top{display:flex;justify-content:space-between;align-items:center;font-family:"Microsoft YaHei",sans-serif}
+.cr-card-top .cr-rar{font-size:10px;letter-spacing:1px;color:var(--rc);border:1px solid var(--rc);border-radius:999px;padding:2px 8px}
+.cr-card-ic{font-size:28px;filter:drop-shadow(0 0 8px var(--rc))}
+.cr-card h4{margin:12px 0 10px;font-size:25px;letter-spacing:2px;color:#fff5dd;text-shadow:0 0 18px color-mix(in srgb,var(--rc) 45%,transparent)}
+.cr-card-fx{font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;line-height:1.65;color:#ffe4a8;padding:8px 9px;border-left:2px solid var(--rc);background:rgba(255,255,255,.04);border-radius:0 6px 6px 0}
+.cr-card p{font-size:12px;line-height:1.65;color:#bfb2d2;margin:10px 0 0;flex:1}
+.cr-card-id{font-family:"Microsoft YaHei",sans-serif;font-size:9px;letter-spacing:1px;color:#8d81a6;border-top:1px dashed rgba(255,255,255,.12);padding-top:7px}
+.cr-card.picked{transform:translateY(-16px) scale(1.04);filter:brightness(1.15);z-index:5}
+.cr-card.picked .cr-card-face{box-shadow:0 0 0 2px #fff3c8,0 0 56px var(--rc),0 0 90px var(--rc)!important}
+.cr-card.picked-off{opacity:.25;filter:grayscale(.7);transition:.35s}
+.cr-card.r-legend .cr-card-face:after{content:"";position:absolute;left:-80%;top:-40%;width:60%;height:180%;background:linear-gradient(90deg,transparent,rgba(255,244,200,.32),transparent);transform:rotate(22deg);animation:crShine 2.6s ease-in-out infinite;pointer-events:none}
+.cr-draft-foot{display:flex;align-items:center;gap:16px;margin-top:22px;z-index:2;flex-wrap:wrap;justify-content:center;font-family:"Microsoft YaHei",sans-serif}
+#crDraftTimer{font-family:Georgia,serif;font-size:32px;color:#ffe6a8;min-width:44px;text-align:center}
+#crDraftHint{font-size:11px;color:#a99bc2}
+#crStamp{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-7deg) scale(1.6);z-index:9;border:5px double #e6584e;color:#ff7a66;padding:14px 34px;border-radius:8px;text-align:center;background:rgba(30,12,16,.88);opacity:0;pointer-events:none;text-shadow:0 0 18px rgba(255,90,70,.6);box-shadow:0 0 50px rgba(255,80,60,.28);font-family:"Noto Serif SC",serif}
+#crStamp.show{animation:crStamp .5s cubic-bezier(.2,1.4,.4,1) both}
+.cr-stamp-text{font-size:38px;font-weight:900;letter-spacing:8px}
+#crStamp small{display:block;font-size:14px;letter-spacing:2px;margin-top:6px;color:#ffe0c8}
+/* 结算 */
+.cr-result-card{text-align:center}
+#crResultTitle{font-size:38px;margin:0 0 6px;letter-spacing:6px;color:#ffe6a8;text-shadow:0 0 28px rgba(255,205,100,.4)}
+#crResultTitle.lose{color:#c9b8ef;text-shadow:0 0 24px rgba(150,120,255,.35)}
+#crResultSub{font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#cbbde2;margin-bottom:14px}
+#crTitles{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.cr-title-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;background:rgba(255,255,255,.04);padding:8px 12px;border-radius:10px}
+.cr-title-row b{color:#ffe6a8;font-size:13px;min-width:72px;text-align:left;font-family:"Microsoft YaHei",sans-serif}
+.cr-title-badge{font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#2b1b0d;background:linear-gradient(100deg,#ffe099,#d9a84e);border-radius:999px;padding:3px 10px;font-weight:700}
+#crStats table{width:100%;border-collapse:collapse;font-family:"Microsoft YaHei",sans-serif;font-size:12px;margin-top:8px}
+#crStats th{color:#cdbde4;font-weight:500;padding:6px 8px;text-align:center;border-bottom:1px solid rgba(255,255,255,.1)}
+#crStats td{color:#fff1d0;padding:5px 8px;text-align:center;border-bottom:1px solid rgba(255,255,255,.05);font-weight:600}
+#crStats th:first-child,#crStats td:first-child{text-align:left}#crStats th:last-child,#crStats td:last-child{text-align:right}
+#crBest{margin:10px 0 2px;font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#f4e5c0;background:rgba(255,215,106,.08);border:1px dashed rgba(255,215,106,.3);border-radius:10px;padding:9px 12px;text-align:left;line-height:1.6}#crBest b{color:#ffd76a}
+.cr-title-row b,.cr-rd-head h4{}
+/* 提示、标记、黑屏、震屏 */
+#crToast{position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:9800;background:rgba(20,14,32,.92);border:1px solid rgba(255,215,106,.4);color:#ffe8b8;padding:8px 18px;border-radius:999px;font-family:"Microsoft YaHei",sans-serif;font-size:12px;pointer-events:none}
+#crMarkers{position:fixed;inset:0;pointer-events:none;z-index:110}
+.cr-zone{position:absolute;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:2px dashed #ffb36a;background:radial-gradient(circle,rgba(255,120,70,.3),rgba(255,80,60,.06) 65%,transparent 70%);animation:crZone 1s linear infinite;display:flex;align-items:center;justify-content:center}
+.cr-zone span{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-family:"Microsoft YaHei",sans-serif;font-size:11px;color:#ffd9b0;background:rgba(20,12,24,.8);padding:2px 7px;border-radius:999px}
+#crFloatLayer{position:fixed;inset:0;pointer-events:none;z-index:140}
+.cr-float{position:absolute;transform:translate(-50%,-50%);font-family:"Microsoft YaHei",sans-serif;font-size:13px;font-weight:800;text-shadow:0 2px 6px rgba(0,0,0,.8);white-space:nowrap;animation:crFloatUp 1s ease-out both}
+body.cr-blackout #cv,body.cr-blackout canvas#game{filter:brightness(.24) saturate(.55) contrast(1.25)}
+body.cr-alert #crHudTop{background:linear-gradient(180deg,rgba(120,72,10,.92),rgba(15,10,25,0))}
+body.cr-alert #crEventBanner{border-color:#ffd76a}
+.cr-reverse #crHudTop:after{content:"↔ 反向课堂：左右方向已反转";position:fixed;left:50%;top:76px;transform:translateX(-50%);background:#4a235f;border:1px solid #d694ff;color:#f3d8ff;padding:4px 14px;border-radius:999px;font:12px "Microsoft YaHei",sans-serif;letter-spacing:1px}
+.cr-shake{animation:crShake .46s linear}
+@keyframes crFly{0%{opacity:0;transform:translateY(-160px) translateX(var(--dx,0)) rotate(-14deg) scale(.8)}70%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes crFlip{0%{transform:rotateY(180deg)}100%{transform:rotateY(0)}}
+@keyframes crLegendGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.16)}}
+@keyframes crShine{0%{left:-80%}55%,100%{left:140%}}
+@keyframes crStamp{0%{opacity:0;transform:translate(-50%,-50%) rotate(-7deg) scale(2.2)}60%{opacity:1;transform:translate(-50%,-50%) rotate(-7deg) scale(.92)}100%{opacity:1;transform:translate(-50%,-50%) rotate(-7deg) scale(1)}}
+@keyframes crZone{0%,100%{transform:scale(.94);opacity:.8}50%{transform:scale(1.08);opacity:1}}
+@keyframes crFloatUp{0%{opacity:0;transform:translate(-50%,-20%) scale(.8)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-180%) scale(1.05)}}
+@keyframes crShake{0%,100%{transform:translate(0)}15%{transform:translate(-7px,4px)}30%{transform:translate(6px,-5px)}45%{transform:translate(-5px,-3px)}60%{transform:translate(4px,4px)}80%{transform:translate(-2px,1px)}}
+@media(max-width:760px){.cr-card{width:30vw;min-width:196px;height:278px;padding:0}.cr-card h4{font-size:20px;margin:8px 0 6px}.cr-card-face{padding:13px 11px 10px}.cr-card p{font-size:10.5px;line-height:1.5}.cr-card-fx{font-size:11px}.cr-title{font-size:32px;letter-spacing:4px}.cr-form{grid-template-columns:1fr}#crCards{gap:10px}.cr-board{padding:22px 18px}#crEntry em{display:none}.cr-rule-chip b{display:none}}
+
+/* v0.17.0 手机竖屏/横屏抽卡适配：三张卡同排，避免竖排溢出屏幕 */
+@media (max-width:760px){
+  #crDraft{padding:10px 6px;justify-content:center;overflow:hidden;}
+  .cr-draft-head{margin-bottom:6px;padding:0 8px;}
+  .cr-draft-head .cr-kicker{font-size:9px;margin-bottom:2px;letter-spacing:2px;}
+  .cr-draft-head h3{font-size:16px;line-height:1.3;letter-spacing:1px;margin-bottom:2px;}
+  #crDraftSub{font-size:10px;}
+  #crCards{flex-wrap:nowrap;gap:6px;width:100%;padding:6px 0;justify-content:center;}
+  .cr-card{width:clamp(104px,calc((100vw - 36px)/3),168px);min-width:0;height:238px;border-radius:12px;flex:0 0 auto;animation-duration:.42s;}
+  .cr-card-back,.cr-card-face{border-radius:12px;}
+  .cr-card-face{padding:9px 7px 6px;}
+  .cr-card-top .cr-rar{font-size:7.5px;padding:1px 4px;letter-spacing:0;}
+  .cr-card-ic{font-size:20px;}
+  .cr-card h4{font-size:16px;margin:6px 0 5px;letter-spacing:1px;}
+  .cr-card-fx{font-size:9px;line-height:1.48;padding:5px 4px;}
+  .cr-card p{display:none;}
+  .cr-card-id{font-size:6.5px;letter-spacing:0;padding-top:4px;text-align:center;}
+  .cr-card-back{font-size:28px;}.cr-card-back small{font-size:8px;letter-spacing:2px;}
+  .cr-draft-foot{margin-top:8px;gap:6px 10px;padding:0 8px;}
+  #crDraftTimer{font-size:24px;min-width:34px;}
+  #crDraftHint{display:none;}
+  .cr-btn.danger{font-size:10.5px;padding:7px 11px;}
+}
+@media (max-height:560px){
+  #crDraft{padding:6px 12px;justify-content:center;overflow:hidden;}
+  .cr-draft-head{margin-bottom:2px;}.cr-draft-head .cr-kicker{display:none;}
+  .cr-draft-head h3{font-size:16px;margin:0 0 2px;}
+  #crDraftSub{font-size:10px;}
+  #crCards{flex-wrap:nowrap;gap:10px;padding:4px 0;width:100%;}
+  .cr-card{width:auto;min-width:0;max-width:158px;height:238px;flex:0 1 150px;}
+  .cr-card-face{padding:9px 8px 6px;}.cr-card h4{font-size:16px;margin:6px 0 5px;}
+  .cr-card-fx{font-size:9px;line-height:1.45;padding:5px 4px;}.cr-card p{display:none;}
+  .cr-card-id{font-size:6.5px;padding-top:4px;text-align:center;}
+  .cr-card-ic{font-size:20px;}.cr-card-top .cr-rar{font-size:7.5px;padding:1px 4px;}
+  .cr-draft-foot{margin-top:6px;gap:8px;}#crDraftTimer{font-size:24px;}#crDraftHint{display:none;}
+}
