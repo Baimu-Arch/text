@@ -9672,12 +9672,9 @@ function tryJump(who) {
   if (courtLocked()) return;                // 法庭开庭中：禁止一切暴力行为
   if (clashActive()) return;                // 领域对抗中：全程站定
   if (g.mgShadow > 0) mgShadowOut(g, true);   // 潜影中按跳跃：直接从影子里跃出来，随后照常起跳
-  // [李季风] 特性「常年的不良饮食」：地面第一段跳跳不起来，只能在空中使用一次二段跳
+  // [李季风] 特性「常年的不良饮食」：使不出普通第一段跳，但可以直接蹬地使出一次弱化的二段跳
   if (g.key === 'jifeng') {
-    if (g.onGround || (g.jumps || 0) >= 1) {
-      if (g.onGround) { try { floater(g.x, g.y - g.h - 10, '不良饮食 · 第一段跳不起来', '#ffb15c', 14); } catch (e) {} }
-      return;
-    }
+    if ((g.jumps || 0) >= 1) return;
     g.vy = -12; g.jumps = 1; g.onGround = false;
     burst(g.x, g.y - 4, 14, '#ffb15c', 5); floater(g.x, g.y - g.h - 8, '二段跳 · 仅此一次', '#ffb15c', 14); sfx.jump2();
     return;
