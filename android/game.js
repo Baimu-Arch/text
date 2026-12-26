@@ -7673,6 +7673,125 @@ const sfx = {
   spaceFire() { noiseHit(0.55, 0.4, 3600); audioTone(1200, 60, 0.5, 'sawtooth', 0.2); audioTone(60, 25, 0.6, 'sine', 0.22); },
   win()     { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => audioTone(f, f, 0.35, 'triangle', 0.12), i * 160)); },
   lose()    { [392, 330, 262, 196].forEach((f, i) => setTimeout(() => audioTone(f, f * 0.9, 0.4, 'sawtooth', 0.1), i * 220)); },
+  /* ====================== [李季风] 冰火季风 · 专属合成音效 ====================== */
+  jfAtk(sword, summer) {
+    if (sword) {
+      noiseHit(0.11, 0.15, summer ? 3100 : 5400);
+      audioTone(1180, 420, 0.14, 'triangle', 0.075); audioTone(210, 84, 0.12, 'sawtooth', summer ? 0.07 : 0.04);
+      if (summer) noiseHit(0.13, 0.07, 800);
+    } else {
+      noiseHit(0.065, 0.115, 3400); audioTone(650, 270, 0.075, 'triangle', 0.055);
+      if (summer) audioTone(310, 165, 0.085, 'sine', 0.04);
+    }
+  },
+  jfHit(sword, summer) {
+    noiseHit(sword ? 0.13 : 0.09, sword ? 0.19 : 0.15, sword ? 1200 : 1000);
+    audioTone(sword ? 150 : 125, sword ? 58 : 52, sword ? 0.17 : 0.13, 'triangle', 0.1);
+    if (sword) { noiseHit(0.09, 0.08, 6200); audioTone(1580, 560, 0.12, 'triangle', 0.045); }
+    if (summer) noiseHit(0.11, 0.065, 700);
+  },
+  jfQ(enhanced, summer) {
+    noiseHit(0.2, enhanced ? 0.19 : 0.16, enhanced ? 5200 : 3000);
+    audioTone(enhanced ? 880 : 420, enhanced ? 1700 : 180, 0.2, summer ? 'sawtooth' : 'sine', summer ? 0.085 : 0.07);
+    audioTone(105, 55, 0.15, 'triangle', 0.085);
+    if (enhanced && !summer) audioTone(1760, 1100, 0.17, 'triangle', 0.04, 0.03);
+    if (summer) noiseHit(0.16, 0.075, 720);
+  },
+  jfQHit(kind, summer) {
+    noiseHit(0.13, 0.21, 900); audioTone(135, 54, 0.15, 'triangle', 0.12); audioTone(210, 82, 0.13, 'sawtooth', 0.05);
+    if (kind === 'destroy') {
+      noiseHit(0.24, 0.17, 6800); audioTone(1950, 460, 0.2, 'triangle', 0.085); audioTone(1320, 420, 0.24, 'sine', 0.05);
+      setTimeout(() => noiseHit(0.08, 0.08, 5200), 45);
+    } else if (kind === 'shatter') {
+      noiseHit(0.3, 0.2, 7200); audioTone(2280, 420, 0.24, 'triangle', 0.09); audioTone(1520, 740, 0.28, 'sine', 0.06);
+      audioTone(84, 42, 0.3, 'sine', 0.11); audioTone(330, 110, 0.24, 'sawtooth', 0.055);
+      setTimeout(() => audioTone(2640, 1320, 0.16, 'triangle', 0.045), 38);
+    }
+    if (summer) noiseHit(0.22, 0.1, 760);
+  },
+  jfEcast(enhanced) {
+    const b = enhanced ? 1.12 : 1;
+    audioTone(740 * b, 1110 * b, 0.24, 'sine', 0.06); audioTone(1110 * b, 1665 * b, 0.2, 'triangle', 0.045, 0.07);
+    noiseHit(0.2, 0.06, 5200);
+  },
+  jfSpear(idx, enhanced) {
+    const k = 1 + ((idx || 0) - 2) * 0.045; const b = (enhanced ? 1.18 : 1) * k;
+    noiseHit(0.085, enhanced ? 0.105 : 0.09, 5400 * b);
+    audioTone(1780 * b, 1020 * b, 0.1, 'triangle', enhanced ? 0.06 : 0.05);
+    if (enhanced) audioTone(2630 * b, 1760 * b, 0.08, 'sine', 0.028, 0.012);
+  },
+  jfSpearHit(idx, enhanced, summer) {
+    const k = 1 + ((idx || 0) - 2) * 0.035;
+    noiseHit(0.052, enhanced ? 0.1 : 0.085, 6200 * k); audioTone(2050 * k, enhanced ? 1250 : 1460, 0.085, 'triangle', enhanced ? 0.055 : 0.045);
+    if (enhanced) audioTone(340, 180, 0.16, 'sine', 0.035);
+    if (summer) noiseHit(0.07, 0.035, 800);
+  },
+  jfMark() { audioTone(2349, 1760, 0.16, 'sine', 0.036); audioTone(3136, 2349, 0.12, 'triangle', 0.026, 0.05); noiseHit(0.05, 0.035, 7000); },
+  jfF(summer) {
+    noiseHit(0.28, 0.15, 5600); audioTone(360, 1620, 0.38, 'sawtooth', 0.05); audioTone(720, 3240, 0.32, 'triangle', 0.055);
+    audioTone(180, 540, 0.36, 'sine', 0.075); if (summer) { noiseHit(0.24, 0.07, 900); audioTone(540, 220, 0.28, 'triangle', 0.04); }
+    setTimeout(() => { audioTone(2349, 2349, 0.18, 'sine', 0.04); noiseHit(0.06, 0.045, 6800); }, 190);
+  },
+  jfSwordReady() { audioTone(1568, 1568, 0.22, 'sine', 0.05); audioTone(2093, 2093, 0.24, 'triangle', 0.041, 0.065); audioTone(3136, 3136, 0.16, 'sine', 0.03, 0.125); noiseHit(0.08, 0.04, 6400); },
+  jfDragonLaunch() { noiseHit(0.25, 0.16, 5400); audioTone(720, 2250, 0.3, 'sine', 0.07); audioTone(1440, 3600, 0.24, 'triangle', 0.05); audioTone(160, 420, 0.22, 'sawtooth', 0.05); },
+  jfDragonHit(summer) {
+    noiseHit(0.3, 0.23, 7000); audioTone(2260, 420, 0.25, 'triangle', 0.09); audioTone(164, 52, 0.24, 'sawtooth', 0.105); audioTone(1120, 620, 0.3, 'sine', 0.055);
+    audioTone(64, 34, 0.36, 'sine', 0.11); if (summer) noiseHit(0.26, 0.095, 780);
+    setTimeout(() => noiseHit(0.12, 0.08, 5000), 44);
+  },
+  jfR() {
+    audioTone(196, 392, 0.9, 'sine', 0.115); audioTone(98, 196, 1.35, 'sine', 0.125); audioTone(49, 73, 1.3, 'triangle', 0.085);
+    audioTone(1046, 1568, 0.55, 'sine', 0.045, 0.1); audioTone(1318, 1976, 0.6, 'triangle', 0.032, 0.24); noiseHit(0.95, 0.085, 620);
+  },
+  jfSummer() {
+    noiseHit(0.72, 0.16, 1200); audioTone(150, 520, 0.62, 'sawtooth', 0.08); audioTone(82, 330, 0.78, 'sine', 0.105);
+    audioTone(659, 1318, 0.5, 'triangle', 0.05, 0.11); audioTone(988, 1976, 0.45, 'sine', 0.035, 0.21);
+  setTimeout(() => noiseHit(0.25, 0.08, 2400), 120);
+  },
+  jfWinter() {
+    noiseHit(0.55, 0.125, 5200); audioTone(1318, 659, 0.46, 'sine', 0.06); audioTone(1976, 988, 0.36, 'triangle', 0.035, 0.08);
+    audioTone(440, 150, 0.5, 'sine', 0.085); audioTone(220, 82, 0.62, 'triangle', 0.07);
+    setTimeout(() => { audioTone(1568, 1046, 0.32, 'sine', 0.04); noiseHit(0.12, 0.055, 6400); }, 190);
+  },
+  /* ---------- 李季风 · 夏季专属离火武技音效 ---------- */
+  jfFeather() {
+    noiseHit(0.075, 0.085, 4300); audioTone(980, 1780, 0.1, 'triangle', 0.045); audioTone(420, 260, 0.08, 'sawtooth', 0.032);
+  },
+  jfSunQHit(enhanced) {
+    noiseHit(enhanced ? 0.19 : 0.15, enhanced ? 0.21 : 0.18, 1000); audioTone(112, 48, 0.17, 'triangle', 0.12); audioTone(190, 72, 0.15, 'sawtooth', 0.06);
+    noiseHit(enhanced ? 0.27 : 0.2, enhanced ? 0.125 : 0.1, 1500);
+    if (enhanced) { audioTone(2280, 760, 0.19, 'triangle', 0.06); setTimeout(() => noiseHit(0.12, 0.085, 3000), 34); }
+  },
+  jfSunEcast(enhanced) {
+    const b = enhanced ? 1.12 : 1;
+    noiseHit(0.24, 0.075, 1600); audioTone(330 * b, 660 * b, 0.25, 'sawtooth', 0.05); audioTone(660 * b, 1320 * b, 0.3, 'triangle', 0.04, 0.05); audioTone(990 * b, 1980 * b, 0.24, 'sine', 0.03, 0.12);
+  },
+  jfSunOrb(idx, enhanced) {
+    const k = 1 + ((idx || 0) - 2) * 0.055; const b = (enhanced ? 1.16 : 1) * k;
+    noiseHit(0.11, enhanced ? 0.11 : 0.1, 2400 * b); audioTone(500 * b, 930 * b, 0.12, 'sawtooth', 0.04); audioTone(1180 * b, 1560 * b, 0.085, 'triangle', enhanced ? 0.045 : 0.035, 0.012);
+  },
+  jfSunOrbHit(idx, enhanced) {
+    const k = 1 + ((idx || 0) - 2) * 0.045;
+    noiseHit(0.11, enhanced ? 0.15 : 0.13, 1150 * k); audioTone(185 * k, 74, 0.1, 'sine', enhanced ? 0.085 : 0.072); noiseHit(0.065, 0.06, 3800);
+    if (enhanced) audioTone(2120 * k, 1320 * k, 0.09, 'triangle', 0.036, 0.014);
+  },
+  jfSunExplode(enhanced) {
+    noiseHit(0.34, enhanced ? 0.25 : 0.22, 1000); audioTone(96, 37, 0.34, 'sawtooth', 0.125); audioTone(52, 28, 0.4, 'sine', 0.13);
+    audioTone(780, 220, 0.23, 'triangle', 0.062); if (enhanced) audioTone(1580, 430, 0.25, 'sine', 0.055);
+    setTimeout(() => noiseHit(0.18, 0.1, 4300), 48);
+  },
+  jfSunReady() {
+    audioTone(784, 1568, 0.28, 'triangle', 0.055); audioTone(1175, 2349, 0.32, 'sine', 0.04, 0.07); audioTone(1568, 2093, 0.22, 'sine', 0.03, 0.15); noiseHit(0.12, 0.045, 3000);
+  },
+  jfPhoenixLaunch() {
+    noiseHit(0.28, 0.16, 2600); audioTone(420, 1760, 0.26, 'sawtooth', 0.06); audioTone(880, 3520, 0.3, 'triangle', 0.045); audioTone(160, 640, 0.32, 'sine', 0.08);
+    audioTone(1900, 1100, 0.18, 'sine', 0.04, 0.08);
+  },
+  jfPhoenixHit() {
+    noiseHit(0.36, 0.24, 1100); audioTone(105, 36, 0.36, 'sawtooth', 0.11); audioTone(58, 30, 0.42, 'sine', 0.12); audioTone(1680, 520, 0.26, 'triangle', 0.065);
+    setTimeout(() => noiseHit(0.2, 0.11, 4800), 55); audioTone(1040, 1560, 0.24, 'sine', 0.04, 0.04);
+  },
+  jfBlink(summer) { if (summer === undefined) summer = !!(typeof gojo !== 'undefined' && gojo && gojo._jf && gojo._jf.summer); noiseHit(0.08, 0.075, 4800); audioTone(summer ? 780 : 1280, summer ? 320 : 420, 0.15, summer ? 'triangle' : 'sine', 0.07); if (!summer) audioTone(1920, 2560, 0.1, 'sine', 0.025, 0.03); },
 };
 // 回放快进时要静音：一秒空跑几百帧，不拦的话音效会挤成一团炸响。
 // 只拦「发声」不拦「节奏」—— 快进中漏掉的 rnd() 消费无所谓，下一帧帧首会重新播种。
@@ -8279,6 +8398,8 @@ function damageSukuna(amount, type, extraTrue, noAmp, opts) {
   return dealt;
 }
 function damageSukunaRaw(amount, type, extraTrue, noAmp, opts) {
+  // [李季风] 易伤：敌人处于「易伤」时承受伤害 ×2（对双方所有来源的普通数值伤害生效）
+  if (sukuna && (sukuna._jfVulnT || 0) > 0 && amount > 0) amount *= 2;
   // 暴君隐身：人不在场上，这一发按「完全没打中」处理（连训练场统计都不记）
   if (type !== 'miwa_counter' && tbossGhost(sukuna)) return;
   // 训练场：只记统计，不扣血、不触发任何宿傩剧情机制
@@ -8320,7 +8441,8 @@ function damageSukunaRaw(amount, type, extraTrue, noAmp, opts) {
   // 直接提高「坐杀博徒」中大奖的概率、降低不中奖的概率
   hakariAddLuck();
   let mult = (sukuna.domainStun > 0 && !noAmp && type !== 'uraume_frostbite') ? 1.3 : 1;   // noAmp：无视停滞增伤（用于无量空处的持续伤害）
-  let dmg = naoyaShatter(sukuna, Math.round((amount * mult + (extraTrue || 0)) * uraumeDamageRate(sukuna, type)));
+  let __jfRaw = (amount * mult + (extraTrue || 0)) * uraumeDamageRate(sukuna, type);
+  let dmg = naoyaShatter(sukuna, type === 'jifeng_spear' ? Math.round(__jfRaw * 10) / 10 : Math.round(__jfRaw));
   sukuna.hp -= dmg;
   BATTLE.dealt += dmg;
   // 二阶段锁血：血量跌破 1% 时蓄力「空间斩」（幻兽琥珀冲击波无视这一层锁血）
@@ -8600,7 +8722,7 @@ function playerHitRaw(g, amount, srcType, opts) {
   if (g.key === 'yuta' && g.blinkBuff > 0) amt *= 0.7;
   if (g.key === 'hakari' && g.jackpot > 0) amt *= JP_TAKEN;                                     // 大奖不死身
   // 注：裂口女的简易领域已改为「全高直线带、只挡御厨子斩击」，不再提供减伤
-  amt = srcType === 'uraume_frostbite' ? amount : Math.round(amt * uraumeDamageRate(g, srcType));
+  amt = srcType === 'uraume_frostbite' ? amount : (srcType === 'jifeng_spear' ? Math.round(amt * uraumeDamageRate(g, srcType) * 10) / 10 : Math.round(amt * uraumeDamageRate(g, srcType)));
   if (g.key === 'fuzhu' && fzSpaceUp(g)) amt *= 0.65;                                            // yy空间：自身减伤 35%
   // 魔虚罗：减伤结算（100% = 完全适应，伤害无效）
   if (mahoCut >= 1) {
@@ -21821,6 +21943,7 @@ function update() {
   if (brawl()) brawlFrameTick();
   try { if (window.CAT_CHARACTER && CAT_CHARACTER.tick) CAT_CHARACTER.tick(); } catch (e) {}
   try { if (window.OBITO_CHARACTER && OBITO_CHARACTER.tick) OBITO_CHARACTER.tick(); } catch (e) {}
+  try { if (window.JIFENG_CHARACTER && JIFENG_CHARACTER.tickAll) JIFENG_CHARACTER.tickAll(); } catch (e) {}
   // [v0.10.0] 联机击鼓传花：在锁步帧的固定位置推进（两端同帧、同种子、同血量快照）
   try { if (typeof hotOnlineStep === 'function') hotOnlineStep(); } catch (e) {}
   // 夏油杰线：AI 队友（五条悟）—— 走位 / 跳跃 / 苍 / 牵引苍 / 70% 离场。
@@ -28140,6 +28263,7 @@ function drawCharBody(cx, g, ox, oy, sc, withAura, lookOverride) {
   if (lookOverride && 'filter' in cx) cx.filter = lookOverride === 'naoya-lavender'
     ? 'grayscale(1) brightness(2) sepia(.48) hue-rotate(218deg) saturate(2.1)'
     : 'grayscale(1) brightness(2.6)';
+  if (g.key === 'jifeng') pose._jfActor = g;   // 李季风：把当前战士传给自绘模块，按冬季/夏季形态换色
   let __sknTok = null; try { if (window.SKIN_RENDERER) __sknTok = SKIN_RENDERER.beforeDraw(cx, g, key, pose); } catch (e) {}
   try {
     RIG.draw(cx, key, null, pose);
@@ -35313,14 +35437,18 @@ function drawSkillBar() {
   if (mobileCtl) return;             // 手机模式：冷却显示在虚拟按钮上
   if (!gojo) return;
   ctx.save();
-  const csk = curChar().skills, ccol = curChar().color;
+  const csk = curChar().skills; let ccol = curChar().color;
+  // 李季风：夏季形态下 HUD 直接显示离火专属武技名，并切换为暖金主题色
+  const jfSummerHud = !!(gojo && gojo.key === 'jifeng' && gojo._jf && gojo._jf.summer && window.JIFENG_CHARACTER);
+  const jfHudName = (slot, fallback) => (jfSummerHud && JIFENG_CHARACTER.SUMMER_SKILLS[slot]) ? JIFENG_CHARACTER.SUMMER_SKILLS[slot].short : fallback;
+  if (jfSummerHud) ccol = '#ffb15c';
   // 空间斩的永久代价也要算进「总冷却」里，否则冷却条会一直顶满 3 秒才动
   const cdP = (gojo.key === 'ryomen') ? (gojo.cdPenalty || 0) : 0;
   const skills = [
-    { key: keyLabel('q'), raw: 'q', name: miwaSkillName(gojo, 'q') || ryoSkillName(gojo, 'q') || csk.q.name, cd: (miwaFreeCut(gojo, 'q') || gojo.todoBroSequence) ? 0 : gojo.cds.q, max: gojo.cdMax.q + cdP, color: ryoSpaceUp(gojo) ? '#ff3a2a' : ccol },
-    { key: keyLabel('e'), raw: 'e', name: gtSkillName(gojo, 'e', csk.e.name), cd: gojo.cds.e, max: gojo.cdMax.e + cdP, color: ccol },
+    { key: keyLabel('q'), raw: 'q', name: jfHudName('q', miwaSkillName(gojo, 'q') || ryoSkillName(gojo, 'q') || csk.q.name), cd: (miwaFreeCut(gojo, 'q') || gojo.todoBroSequence) ? 0 : gojo.cds.q, max: gojo.cdMax.q + cdP, color: ryoSpaceUp(gojo) ? '#ff3a2a' : ccol },
+    { key: keyLabel('e'), raw: 'e', name: jfHudName('e', gtSkillName(gojo, 'e', csk.e.name)), cd: gojo.cds.e, max: gojo.cdMax.e + cdP, color: ccol },
     { key: keyLabel('f'), raw: 'f',
-      name: miwaSkillName(gojo, 'f') || gtSkillName(gojo, 'f', (gojo.key === 'yuta' && gojo.yutaStore.length) ? yutaSpellName(gojo.yutaStore[0]) : csk.f.name),
+      name: jfHudName('f', miwaSkillName(gojo, 'f') || gtSkillName(gojo, 'f', (gojo.key === 'yuta' && gojo.yutaStore.length) ? yutaSpellName(gojo.yutaStore[0]) : csk.f.name)),
       cd: miwaFreeCut(gojo, 'f') ? 0 : gojo.cds.f, max: gojo.cdMax.f + cdP, color: ccol },
     { key: keyLabel('r'), raw: 'r',
       name: (gojo.key === 'kashimo' && gojo.amber > 0) ? '琥珀冲击波'
@@ -35330,7 +35458,7 @@ function drawSkillBar() {
       cd: ((gojo.key === 'yuta' && gojo.trueDomain > 0)) ? 0 : (uraumeFieldRemaining(gojo) || gojo.cds.r),
       max: gojo.cdMax.r + cdP, color: ccol },
     { key: keyLabel('atk'), raw: 'atk',
-      name: (gojo.key === 'fuzhu' && fzSpaceUp(gojo)) ? '大招普攻' : (miwaSkillName(gojo, 'atk') || csk.atk.name),
+      name: jfHudName('atk', (gojo.key === 'fuzhu' && fzSpaceUp(gojo)) ? '大招普攻' : (miwaSkillName(gojo, 'atk') || csk.atk.name)),
       cd: gojo.cds.atk, max: miwaAttackCooldown(gojo),
       color: (gojo.key === 'fuzhu' && fzSpaceUp(gojo)) ? '#ff5a6a' : '#dddddd' },
     { key: keyLabel('blink'), raw: 'blink', name: csk.blink.name, cd: gojo.cds.blink, max: gojo.cdMax.blink, color: '#8affd8' },
@@ -37226,6 +37354,7 @@ function render() {
   if (hyDuelOn) { ctx.save(); ctx.translate(W / 2 - HY_DUEL.camX, 0); }
   drawEffects(!!todoCamera);
   drawUraumeIce();
+  try { if (window.JIFENG_CHARACTER && JIFENG_CHARACTER.drawUnder) JIFENG_CHARACTER.drawUnder(ctx); } catch (e) {}
   drawMiwaFlashBack();
   drawMiwaFx(A);
   if (brawl()) drawMiwaFx(B);
@@ -37290,6 +37419,7 @@ function render() {
   drawMiwaLateCut(mahoraga);
   drawMiwaFlashLine(A);
   if (brawl()) drawMiwaFlashLine(B);
+  try { if (window.JIFENG_CHARACTER && JIFENG_CHARACTER.drawOver) JIFENG_CHARACTER.drawOver(ctx); } catch (e) {}
   if (hyDuelOn) ctx.restore();         // 世界层相机到此为止，HUD 回到屏幕坐标
   ctx.restore();
   // 暴君偷袭的聚光灯：压在世界层之上、HUD 之下 —— 战场沉下去，血条 / 技能栏照常看得清
@@ -39406,6 +39536,7 @@ function bindTouchBtn(id, fn, act) {
 }
 // 手机技能按钮文案随角色切换
 let labelKey = null;
+let labelJfForm = null;              // 李季风：冬/夏形态切换时刷新技能栏文字
 // 按钮文案最后一次对应的「实际操纵的角色」——
 // 伏黑惠变身后 gojo 换成了魔虚罗，charKey 仍是 megumi，只靠 charKey 判断会漏刷
 let labelLiveKey = null;
@@ -39428,14 +39559,16 @@ function applyCharLabels() {
     delete el.dataset.nm; delete el.dataset.lk;      // 换角色后让动态标签重新判定
   };
   const pick = (sk, n) => sk.short || touchShort(sk.name, n);
-  set('tb-blue', pick(c.skills.q, 3));
-  set('tb-red', pick(c.skills.e, 3));
-  set('tb-purple', pick(c.skills.f, 4));
+  const jf = (me && me.key === 'jifeng' && window.JIFENG_CHARACTER) ? JIFENG_CHARACTER : null;
+  set('tb-blue', pick((jf && jf.skillInfo('q', me)) || c.skills.q, 3));
+  set('tb-red', pick((jf && jf.skillInfo('e', me)) || c.skills.e, 3));
+  set('tb-purple', pick((jf && jf.skillInfo('f', me)) || c.skills.f, 4));
   set('tb-domain', '领域');
   set('tb-blink', pick(c.skills.blink, 3));
-  set('tb-atk', pick(c.skills.atk, 3));
+  set('tb-atk', pick((jf && jf.skillInfo('atk', me)) || c.skills.atk, 3));
   labelKey = charKey;
   labelLiveKey = me ? me.key : null;
+  labelJfForm = (me && me.key === 'jifeng' && me._jf && me._jf.summer) ? 'summer' : 'winter';
 }
 bindTouchBtn('tb-blue', () => touchAct('q'), 'q');
 bindTouchBtn('tb-red', () => touchAct('e'), 'e');
@@ -39585,7 +39718,8 @@ function syncTouchUI() {
   // 名字 / 冷却 / 封禁，必须跟着自己控制的人走，不能跟着 gojo(=1P) 走。
   const me = myFig();
   const csk = CHARS[(me && me.key) || ''] || curChar();
-  if (labelKey !== charKey || labelLiveKey !== (me ? me.key : null)) applyCharLabels();
+    const liveJfForm = (me && me.key === 'jifeng' && me._jf && me._jf.summer) ? 'summer' : 'winter';
+    if (labelKey !== charKey || labelLiveKey !== (me ? me.key : null) || labelJfForm !== liveJfForm) applyCharLabels();
   if (!touchLaidOut) layoutTouchUI();
   // ① 先刷新「按角色变名字」的按钮（这一步会重写 innerHTML，必须在 CD 之前）
   if (me.key === 'miwa') {
@@ -39896,7 +40030,7 @@ function closeTouchEditor() {
 /* ---------- 选人界面：战术终端风（战绩卡大图 / 随机选人 / 未开放的难度档） ---------- */
 /* kard/ 下的文件名和角色 key 对不上的四个别名 */
 const SEL_KARD_ALIAS = { yuji: 'itadori', hakari: 'kinji', yuta: 'okkotsu', ryomen: 'sukuna', miwa: 'kasumi' };
-function selKardUrl(k) { if (k === 'cat') return 'img/cat-character.png'; if (k === 'obito') return window.ObitoS2?.chosen() ? 'obito/s2/win.png' : 'img/obito_w.png'; return 'kard/' + (SEL_KARD_ALIAS[k] || k) + '.jpg'; }
+function selKardUrl(k) { if (k === 'cat') return 'img/cat-character.png'; if (k === 'obito') return window.ObitoS2?.chosen() ? 'obito/s2/win.png' : 'img/obito_w.png'; if (k === 'jifeng') return 'img/jifeng.png'; return 'kard/' + (SEL_KARD_ALIAS[k] || k) + '.jpg'; }
 /* 中间大立绘：整张 contain 不裁切；图挂了退化成角色色光晕。
    ★ 换人绝不闪：旧图一直显示到新图解码完成，再一次性替换 src；全程不摘 .in（opacity 恒 1）。
      原来的写法是先 remove('in') 淡出再等 onload 淡入，中间必有一帧黑底，看着就是「闪一下」。
@@ -42155,7 +42289,7 @@ function brawlStrike(t, amount, type, extraTrue, opts) {
   }
   // 秤「赌运」：每次命中对手都累积（故事模式写在 damageSukuna 里，这里对称补上）
   hakariAddLuck();
-  let dmg = type === 'uraume_frostbite' ? amount : Math.round((amount || 0) * brawlSdMult()) + (extraTrue || 0);
+  let dmg = type === 'uraume_frostbite' ? amount : (type === 'jifeng_spear' ? Math.round((amount || 0) * brawlSdMult() * 10) / 10 + (extraTrue || 0) : Math.round((amount || 0) * brawlSdMult()) + (extraTrue || 0));
   if (dmg <= 0) dmg = 1;
   const hpBefore = t.hp;
   const dealt = playerHit(t, dmg, ty || 'hit', opts);   // 返回实际掉血：被无敌 / 庇护挡下时为 0
@@ -52596,7 +52730,7 @@ function drawMgEleph(u) {
 
 // 联机协议 / 行为版本：v1.11 起握手时比对；双端不一致直接拦住，不让开战。
 // （v1.9 改过领域对抗规则，旧版和新版混打必然不同步）
-const NET_APP_VER = '0.21.0';
+const NET_APP_VER = '0.22.0';
 const NET_SIG_URLS = [
   'wss://broker-cn.emqx.io:8084/mqtt',   // 国内节点，实测最快
   'wss://broker.emqx.io:8084/mqtt',      // 海外备用
@@ -57818,4 +57952,3 @@ function PAD_BADGE(on, name) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
-
