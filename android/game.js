@@ -8398,6 +8398,8 @@ function damageSukuna(amount, type, extraTrue, noAmp, opts) {
   return dealt;
 }
 function damageSukunaRaw(amount, type, extraTrue, noAmp, opts) {
+  // [李季风] 借过一下 · 肉饼(zip.)：压缩期间不承受任何伤害
+  if (sukuna && (sukuna._jfPattyT || 0) > 0) return;
   // [李季风] 易伤：敌人处于「易伤」时承受伤害 ×2（对双方所有来源的普通数值伤害生效）
   if (sukuna && (sukuna._jfVulnT || 0) > 0 && amount > 0) amount *= 2;
   // 暴君隐身：人不在场上，这一发按「完全没打中」处理（连训练场统计都不记）
@@ -8541,6 +8543,11 @@ function playerHit(g, amount, srcType, opts) {
   return Math.max(0, hpBefore - (g ? g.hp : 0));
 }
 function playerHitRaw(g, amount, srcType, opts) {
+  // [李季风] 借过一下 · 愤怒：zip.复原后的敌人下一次造成的伤害 ×3（一次性消耗）
+  if (g === A && _sukunaStore && (_sukunaStore._jfAnger || 0) > 0 && amount > 0) {
+    amount *= 3; _sukunaStore._jfAnger = 0;
+    try { floater(g.x, g.y - g.h - 24, '愤 怒 · 伤害 ×3', '#ff7a5a', 20); } catch (e) {}
+  }
   // [咒物争夺战] 登场短暂无敌：任何来源伤害全部无效（执行动作由 RELAY.onAction 解除）
   if (g && g.relaySpawnInv > 0 && window.RELAY && window.RELAY.active) return;
   // [白面具斑] 神威虚化 / 外道魔像演出：期间不结算任何伤害
@@ -9665,6 +9672,16 @@ function tryJump(who) {
   if (courtLocked()) return;                // 法庭开庭中：禁止一切暴力行为
   if (clashActive()) return;                // 领域对抗中：全程站定
   if (g.mgShadow > 0) mgShadowOut(g, true);   // 潜影中按跳跃：直接从影子里跃出来，随后照常起跳
+  // [李季风] 特性「常年的不良饮食」：地面第一段跳跳不起来，只能在空中使用一次二段跳
+  if (g.key === 'jifeng') {
+    if (g.onGround || (g.jumps || 0) >= 1) {
+      if (g.onGround) { try { floater(g.x, g.y - g.h - 10, '不良饮食 · 第一段跳不起来', '#ffb15c', 14); } catch (e) {} }
+      return;
+    }
+    g.vy = -12; g.jumps = 1; g.onGround = false;
+    burst(g.x, g.y - 4, 14, '#ffb15c', 5); floater(g.x, g.y - g.h - 8, '二段跳 · 仅此一次', '#ffb15c', 14); sfx.jump2();
+    return;
+  }
   const maxJump = CHARS[g.key].jumps;
   if (g.jumps >= maxJump) return;
   // 魔虚罗：三段跳，起跳比普通角色高一点、落得也更快
@@ -21989,7 +22006,8 @@ function update() {
       && !(g.key === 'megumi' && mgElephCharging(g))   // 伏黑惠：满象蓄力的 1 秒定身
       && !(brawl() && brawlPlayerLocked())      // 乱斗被控（束缚/定身/麻痹/停滞…）：键盘已由 down() 拦下，这里补上手机摇杆
       && !yrLocked(g)                         // 虎杖领域 · 音游判定：收束开始后对手就能走位
-      && !(g.key === 'obito' && window.OBITO_CHARACTER && OBITO_CHARACTER.moveLocked && OBITO_CHARACTER.moveLocked())) {   // 白面具斑：技能/普攻期间不可移动（Q 神威虚化除外）
+      && !(g.key === 'obito' && window.OBITO_CHARACTER && OBITO_CHARACTER.moveLocked && OBITO_CHARACTER.moveLocked())   // 白面具斑：技能/普攻期间不可移动（Q 神威虚化除外）
+      && !(g.key === 'jifeng' && window.JIFENG_CHARACTER && JIFENG_CHARACTER.moveLocked && JIFENG_CHARACTER.moveLocked(g))) {   // 李季风：烈火猪咪拳蓄力 / 大招期间站定
     // 被「苍」的引力吸住时，走位不再直接改写速度，只给 PULL_RESIST 比例的推力去对抗引力。
     // 原来每帧一次 g.vx = ±sp 会把引力完全覆盖 —— 特效在吸人，脚下却能随意走开。
     const rk = (g.pullHold > 0) ? PULL_RESIST : 0;
@@ -22002,6 +22020,8 @@ function update() {
     g.vx = 0;   // 满象蓄力：站定聚影，1 秒后恢复行动
   } else if (g.key === 'obito' && window.OBITO_CHARACTER && OBITO_CHARACTER.moveLocked && OBITO_CHARACTER.moveLocked() && !(g.ryoHeld > 0) && !courtLocked()) {
     g.vx = 0;   // 白面具斑：释放技能/普攻期间站定，Q 神威虚化可移动
+  } else if (g.key === 'jifeng' && window.JIFENG_CHARACTER && JIFENG_CHARACTER.moveLocked && JIFENG_CHARACTER.moveLocked(g) && !(g.ryoHeld > 0) && !courtLocked()) {
+    g.vx = 0;   // 李季风：烈火猪咪拳两秒蓄力 / 大招演出期间脚下钉住
   }
   // 说明：定格期间只拦「操作输入」，已经放出去的位移技（瞬移 / 突进等）照常推进，
   // 它们自己的 vx 不会被这里清掉。
@@ -35440,7 +35460,7 @@ function drawSkillBar() {
   const csk = curChar().skills; let ccol = curChar().color;
   // 李季风：夏季形态下 HUD 直接显示离火专属武技名，并切换为暖金主题色
   const jfSummerHud = !!(gojo && gojo.key === 'jifeng' && gojo._jf && gojo._jf.summer && window.JIFENG_CHARACTER);
-  const jfHudName = (slot, fallback) => (jfSummerHud && JIFENG_CHARACTER.SUMMER_SKILLS[slot]) ? JIFENG_CHARACTER.SUMMER_SKILLS[slot].short : fallback;
+  const jfHudName = (slot, fallback) => (jfSummerHud && JIFENG_CHARACTER.hudShort) ? JIFENG_CHARACTER.hudShort(slot, gojo, fallback) : fallback;
   if (jfSummerHud) ccol = '#ffb15c';
   // 空间斩的永久代价也要算进「总冷却」里，否则冷却条会一直顶满 3 秒才动
   const cdP = (gojo.key === 'ryomen') ? (gojo.cdPenalty || 0) : 0;
@@ -52730,7 +52750,7 @@ function drawMgEleph(u) {
 
 // 联机协议 / 行为版本：v1.11 起握手时比对；双端不一致直接拦住，不让开战。
 // （v1.9 改过领域对抗规则，旧版和新版混打必然不同步）
-const NET_APP_VER = '0.23.0';
+const NET_APP_VER = '0.24.0';
 const NET_SIG_URLS = [
   'wss://broker-cn.emqx.io:8084/mqtt',   // 国内节点，实测最快
   'wss://broker.emqx.io:8084/mqtt',      // 海外备用

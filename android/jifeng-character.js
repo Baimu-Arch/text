@@ -12,44 +12,64 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const SEC = 60;
   const ICE_COLOR = '#79e6ff', FIRE_COLOR = '#ff9a4d';
+  function jfOnline() { return typeof NETG !== 'undefined' && !!(NETG && NETG.on); }
 
   /* ====================== 角色数据注册 ====================== */
   const CHAR_DATA = {
     name: '李季风', tag: '猪咪宗宗主 · 冰火季风', hp: 1320, speed: 5.0, jumps: 2, color: '#69ddf7',
-    passive: '特性「四季轮回」：登场为冬季形态；开启领域 2 秒后转换为夏季形态，领域结束后回归冬季。若在夏季再次展开领域，2 秒后转回冬季。冬季使用极寒武技；夏季 Q / E / F 切换为专属离火武技：炎凰冲拳、流火连珠、离火金乌式。',
+    passive: '特性「四季轮回」：冬季使用极寒武技，开启领域 2 秒后转为夏季火形态。季节只由玩家按 R 自主切换，领域结束或大招结束都不会自动变回冬季，方便叠加安全隐患。特性「常年的不良饮食」：因常年饮食不规律腿脚发软，地面上第一段跳跳不起来，只能在空中使用一次二段跳。',
     skills: {
-      q: { name: '猪咪拳', cd: 300, desc: '【冬】前方快速冲刺，命中造成 150 伤害、眩晕 3 秒；带「极冰印记」时额外 200 并解除印记。冰龙长剑强化时无论有无印记，额外 250 并施加 5 秒易伤。\n【夏·专属】炎凰冲拳：火凰裹拳突进，造成 180 伤害、眩晕 2 秒，施加 6 秒「灼夏印记」，命中后持续灼烧；金乌强化时提升为 240 伤害、眩晕 2.5 秒，印记延长至 8 秒。' },
-      e: { name: '极寒之戟一型', cd: 360, desc: '【冬】召唤五把冰矛，悬挂 0.5 秒后依次发射；每把 48.7（共 243.5），减速 3 秒并施加 5 秒极冰印记。冰龙长剑强化时每把 78（共 390），冻结 2 秒并施加 11 秒极冰印记。\n【夏·专属】流火连珠：凝聚五颗离火珠，悬挂 0.5 秒后依次轰击；每颗 55（共 275）并灼烧目标。第一颗命中带「灼夏印记」的敌人会引爆【爆燃】：额外 180 伤害并消耗印记。金乌强化时每颗 82（共 410），爆燃提升为额外 240。' },
-      f: { name: '极寒之剑二式', cd: 900, desc: '【冬】召唤冰龙长剑强化 15 秒：普攻 60 伤害、减速 2 秒、范围大幅提升，同时强化冬季 Q/E。结束后长剑化作飞行物，下一次普攻释放：60 伤害、冻结 2 秒并施加 10 秒极冰印记。\n【夏·专属】离火金乌式：金乌真火附体 12 秒，背后展开金乌火翼；普攻化为远程火羽，每发 54 伤害并灼烧，同时强化炎凰冲拳与流火连珠。结束后化作金乌，下一次普攻释放：90 伤害、灼烧 5 秒；若目标带灼夏印记则引爆，额外 180 并消耗印记。' },
-      r: { name: '领域展开 · 四时轮转', cd: 1800, desc: '正常展开季风领域，2 秒后切换季节形态：冬季展开则转夏季，夏季展开则转回冬季；领域结束后也回归冬季。冬季使用极寒武技；夏季 Q / E / F 替换为专属离火武技。夏季普攻仍为 30 伤害，所有命中附带灼烧（每秒 8 点，持续 3 秒）。' },
-      atk: { name: '冰火普攻', cd: 16, desc: '普通状态造成 30 伤害；『冰龙长剑』强化期间提升为 60 伤害并减速 2 秒，剑化飞行物后下一次普攻会将其释放。夏季普攻仍为 30 伤害并附带灼烧；『离火金乌式』期间改为远程火羽，每发 54 伤害并灼烧。' },
-      blink: { name: '季风身法', cd: 150, desc: '朝移动方向闪身，短暂无敌。' },
+      q: { name: '猪咪拳 / 烈火猪咪拳', cd: 300, desc: '【冬·猪咪拳】冲刺，150 伤害、眩晕 3 秒；极冰印记破坏 +200，冰龙长剑强化时破碎 +250 并施加 5 秒易伤。\n【夏·烈火猪咪拳】原地蓄力 2 秒（不可移动），随后远距离突进造成 198 伤害；命中施加 2 秒灼烧（每 0.5 秒 67 伤害，每跳叠加 1 层安全隐患）。命中带极冰印记的敌人触发「融化」额外 150。蓄力或刚释放时按 R 可释放组合技1「借过一下」。' },
+      e: { name: '极寒之戟一型 / 鬼火', cd: 360, desc: '【冬·极寒之戟一型】五把冰矛，每把 48.7（共 243.5），减速 3 秒、极冰印记 5 秒；冰龙长剑强化时每把 78（共 390）、冻结 2 秒、印记 11 秒。\n【夏·鬼火】一段凝聚 10 枚，二段齐射；每发 15 伤害并叠加 10 层安全隐患。命中带极冰印记的敌人时每枚额外 +5 伤害、+0.5 层。技能结束无论是否命中都会解除极冰印记。\n【领域＋鬼火】「冰火两重天」：五冰矛加五鬼火。' },
+      f: { name: '极寒之剑二式 / 淬火工艺', cd: 900, desc: '【冬·极寒之剑二式】冰龙长剑强化 15 秒：普攻 60、减速 2 秒、范围提升，结束后飞剑造成 60 伤害、冻结 2 秒并施加 10 秒极冰印记。\n【夏·淬火工艺】通常不可单独使用：烈火猪咪拳蓄力时按 F，使其命中额外 +5 层安全隐患；鬼火一段时按 F，使每发额外 +2 层，并在鬼火结束后消耗全部安全隐患引爆【纵火】（每层 20 伤害）。\n【夏·转冬窗口】F 变为「滚木」；按 R→Q（蓄力中暂缓转冬）→Q 释放后按 F 触发大招「猪咪的荣誉」。' },
+      r: { name: '领域展开 · 四时轮转', cd: 1800, desc: '展开季风领域，2 秒后切换季节：冬季展开转夏季；夏季展开转回冬季；领域结束也会回归冬季。夏季转冬的 2 秒窗口内：E 暂变为「冰火两重天」，F 暂变为「滚木」，可衔接大招。' },
+      atk: { name: '冰火普攻', cd: 16, desc: '普通状态 30 伤害；冬季冰龙长剑强化时 60 伤害并减速 2 秒。夏季普攻附加 8 点/秒、持续 3 秒的灼烧。' },
+      blink: { name: '季风身法', cd: 150, desc: '朝移动方向闪身，短暂无敌；烈火猪咪拳蓄力与大招期间不可闪身。' },
     },
     win: { t: '四 季 归 一', s: '「猪咪宗，今日重开山门。」' },
     lose: { t: '寒 冬 未 尽', s: '「季风……还会再起。」' },
     lose2: { t: '山 门 暂 闭', s: '「下一季，再分高下。」' },
   };
   const PANEL_DATA = {
-    passive: '特性「四季轮回」：登场为冬季形态；开启领域 2 秒后切换为夏季形态，领域结束后回归冬季。冬季使用极寒武技；夏季 Q / E / F 替换为专属离火武技，攻击附带灼烧（每秒 8 点，持续 3 秒）。',
-    q: '【冬季】「猪咪拳」：冲刺，命中 150 伤害并眩晕 3 秒；引爆极冰印记额外 200，冰龙长剑强化时改为破碎额外 250 并施加 5 秒易伤。\n【夏季专属】「炎凰冲拳」：火凰裹拳突进，180 伤害、眩晕 2 秒并施加 6 秒灼夏印记；金乌强化时 240 伤害、眩晕 2.5 秒、印记 8 秒。',
-    e: '【冬季】「极寒之戟一型」：五把冰矛悬挂 0.5 秒后射出，每把 48.7（共 243.5），减速 3 秒并施加 5 秒极冰印记；冰龙长剑强化时每把 78（共 390），冻结 2 秒并施加 11 秒极冰印记。\n【夏季专属】「流火连珠」：五颗离火珠悬挂 0.5 秒后轰击，每颗 55（共 275）并灼烧；首颗命中带灼夏印记的目标会引爆【爆燃】，额外 180 并消耗印记。金乌强化时每颗 82（共 410），爆燃额外 240。',
-    f: '【冬季】「极寒之剑二式」：15 秒普攻 60 伤害、减速 2 秒且范围提升，强化冬季 Q/E；结束后飞剑由下一次普攻释放，60 伤害、冻结 2 秒并施加 10 秒极冰印记。\n【夏季专属】「离火金乌式」：12 秒内背后展开金乌火翼，普攻化为远程火羽，每发 54 伤害并灼烧，同时强化炎凰冲拳与流火连珠；结束后金乌由下一次普攻释放，90 伤害、灼烧 5 秒，若目标带灼夏印记则额外 180 并消耗。',
-    r: '「领域展开 · 四时轮转」：展开季风领域，2 秒后切换季节：冬季展开转夏季、夏季展开转回冬季；领域结束时也会从夏季回归冬季。冬季使用极寒武技；夏季 Q / E / F 替换为专属离火武技。夏季普攻仍为 30 伤害，攻击附带灼烧（每秒 8 点，持续 3 秒）。',
-    atk: '普通状态 30 伤害；冰龙长剑期间 60 伤害并减速 2 秒；夏季普攻附带灼烧。离火金乌式期间改为远程金乌火羽：每发 54 伤害并灼烧。',
+    passive: '「四季轮回」：冬季极寒武技，夏季火形态。火形态核心资源为敌人的「安全隐患」：灼烧每跳叠 1 层，鬼火每发叠 10 层；纵火每层造成 20 点火焰伤害。',
+    q: '「烈火猪咪拳」：站立蓄力 2 秒后远距离突进，198 伤害，施加 2 秒灼烧（每 0.5 秒 67 伤害并叠 1 层安全隐患）；命中极冰印记额外 150「融化」。蓄力中按 R：组合技1「借过一下」。',
+    e: '「鬼火」：一段凝聚 10 枚，二段齐射，每发 15 伤害、+10 层安全隐患；打带极冰印记目标每发 +5 伤害、+0.5 层；技能结束必清极冰印记。转冬过渡窗口变为「冰火两重天」。',
+    f: '「淬火工艺」：本身不可用。Q 蓄力或鬼火一段时按 F 强化该技能；鬼火强化后结束引爆纵火。转冬窗口变为「滚木」，可接大招。',
+    r: '「四时轮转」：冬季展开 2 秒后转夏；夏季按 R 开始转回冬季。转冬尚未完成时 E→冰火两重天、F→滚木。依次 R→Q（蓄力期间暂缓转冬）→Q 释放后按 F：大招「猪咪的荣誉」——蒙命龙三连猪咪拳（每拳 40）＋李季风强化烈火猪咪拳、额外 10 层安全隐患并引爆全部隐患，结束强制回冬。',
+    atk: '普通 30 伤害；夏季普攻附带持续灼烧。',
     blink: '朝移动方向闪身，短暂无敌。',
   };
-
-  // 夏季形态专属 Q / E / F（HUD 动态显示的技能名与短名）
+  // 夏季火形态 HUD：基础为烈火猪咪拳 / 鬼火 / 淬火工艺，界面按当前连招状态动态换名
   const SUMMER_SKILLS = {
-    q: { name: '炎凰冲拳', short: '炎凰拳', desc: '火凰裹拳突进：180 伤害、眩晕 2 秒、灼夏印记 6 秒；金乌强化时 240 伤害、眩晕 2.5 秒、印记 8 秒。' },
-    e: { name: '流火连珠', short: '流火珠', desc: '五颗离火珠依次轰击，每颗 55（共 275），第一颗引爆灼夏印记额外 180；金乌强化时每颗 82（共 410），引爆额外 240。' },
-    f: { name: '离火金乌式', short: '金乌式', desc: '金乌真火附体 12 秒：普攻化为远程火羽（54 伤害并灼烧），强化炎凰冲拳与流火连珠；结束后金乌由下一次普攻释放，90 伤害并引爆灼夏印记额外 180。' },
-    atk: { name: '金乌火羽', short: '金乌羽', desc: '金乌附体期间普攻化为远程火羽：每发 54 伤害并灼烧。' },
+    q: { name: '烈火猪咪拳', short: '烈火拳', desc: '蓄力两秒：198 伤害、灼烧每 0.5 秒 67、每跳 +1 安全隐患；极冰印记融化 +150。' },
+    e: { name: '鬼火', short: '鬼火', desc: '一段凝聚 10 枚，二段齐射；每发 15 伤害 +10 层安全隐患，印记目标 +5 伤害 +0.5 层，结束清除极冰印记。' },
+    f: { name: '淬火工艺', short: '淬火', desc: '配合 Q 蓄力或 E 一段使用：Q 命中额外 +5 层；鬼火每发 +2 层，结束时引爆纵火。' },
+  };
+  const SUMMER_SPECIAL = {
+    ePending: { name: '冰火两重天', short: '冰火', desc: '领域切换窗口：五冰矛与五鬼火同时轰击。' },
+    fRoll: { name: '滚木', short: '滚木', desc: '领域转冬窗口：向前滚出燃木，80 伤害并眩晕 1.5 秒。' },
+    ult: { name: '猪咪的荣誉', short: '猪咪荣誉', desc: '蒙命龙三连猪咪拳每拳 40；李季风强化烈火猪咪拳额外 +10 层安全隐患并引爆全部隐患。' },
   };
   J.skillInfo = function (slot, actor) {
-    if (actor && actor._jf && actor._jf.summer && SUMMER_SKILLS[slot]) return SUMMER_SKILLS[slot];
+    const st = actor && actor._jf;
+    if (st && st.summer) {
+      if (slot === 'q' || slot === 'e' || slot === 'f') {
+        if (slot === 'e' && pendingToWinter(st)) return SUMMER_SPECIAL.ePending;
+        if (slot === 'f') {
+          if (pendingToWinter(st)) return st.ultSeq === 'await_roll' ? SUMMER_SPECIAL.ult : SUMMER_SPECIAL.fRoll;
+          return SUMMER_SKILLS.f;
+        }
+        return SUMMER_SKILLS[slot];
+      }
+    }
     const sk = CHAR_DATA.skills[slot];
     return sk ? { name: sk.name, desc: sk.desc } : null;
+  };
+  J.hudShort = function (slot, actor, fallback) {
+    const info = J.skillInfo(slot, actor);
+    if (info && info.short) return info.short;
+    if (actor && actor._jf && actor._jf.summer && slot === 'atk') return '冰火普攻';
+    return fallback;
   };
   J.isSummer = function (actor) { return !!(actor && actor._jf && actor._jf.summer); };
   J.SUMMER_SKILLS = SUMMER_SKILLS;
@@ -97,7 +117,7 @@
   /* ====================== 每名战士的独立状态 ====================== */
   function stateOf(g) {
     if (!g) return null;
-    if (!g._jf) g._jf = { summer: false, swordT: 0, swordKind: null, swordReady: false, domainT: 0, domainStart: 0, summerAt: 0, domainTarget: true, formSwitched: false, summerFx: -999, winterFx: -999, swordFx: -999, shots: [], hang: null, melee: [], dashFx: null, formFx: -999 };
+    if (!g._jf) g._jf = { summer: false, swordT: 0, swordKind: null, swordReady: false, domainT: 0, domainStart: 0, summerAt: 0, domainTarget: true, formSwitched: false, summerFx: -999, winterFx: -999, swordFx: -999, shots: [], hang: null, melee: [], dashFx: null, formFx: -999, qCharge: null, ghost: null, ghostPending: 0, ultSeq: null, ultDeadline: -1, ult: null, fireQRecentUntil: -1 };
     return g._jf;
   }
   function actorKey(g) { return g && g.key === 'jifeng'; }
@@ -111,6 +131,26 @@
   function hitOnce(g, amount, type, opts) {
     const t = targetOf(g);
     if (!t || t.hp <= 0) return 0;
+    // [v0.24.0 联机平衡] 逐个技能单独削弱；单机 / 训练保持原数值。
+    if (jfOnline() && amount > 0) {
+      const key = String(type || '');
+      let k = 0.6;
+      if (key === 'jifeng_atk' || key === 'jifeng_sword_atk' || key === 'jifeng_dragon_sword') k = 0.6;      // 普攻 / 冰龙普攻 / 飞剑：60%→36、30%→18
+      else if (key === 'jifeng_q') k = 0.6;                                                               // 猪咪拳 150→90
+      else if (key === 'jifeng_destroy' || key === 'jifeng_shatter') k = 0.55;                             // 破坏 / 破碎：200→110、250→137.5
+      else if (key === 'jifeng_spear') k = 0.6;                                                            // 冰矛 48.7→29.2
+      else if (key === 'jifeng_spear_empowered') k = 0.6;                                                  // 强化冰矛 78→46.8
+      else if (key === 'jifeng_fire_q') k = 0.55;                                                          // 烈火猪咪拳 198→108.9
+      else if (key === 'jifeng_melt') k = 0.5;                                                             // 融化 150→75
+      else if (key === 'jifeng_ghost' || key === 'jifeng_ghost_enhanced') k = 0.6;                         // 鬼火每发 15→9（印记额外另算）
+      else if (key === 'jifeng_arson') k = 0.55;                                                           // 纵火每层实际 20→11
+      else if (key === 'jifeng_borrow') k = 0.55;                                                          // 借过一下 400→220
+      else if (key === 'jifeng_rolling_log') k = 0.6;                                                      // 滚木 80→48
+      else if (key === 'jifeng_ult_meng_punch') k = 0.55;                                                  // 蒙命龙每拳 40→22
+      else if (key === 'jifeng_summer_phoenix_detonate') k = 0.5;
+      else k = 0.6;
+      amount *= k;
+    }
     return safe(() => withCast({ caster: g, target: t }, () => damageSukuna(amount, type || 'jifeng_skill', 0, false, opts || {})), 0) || 0;
   }
   function trackVictim(t) {
@@ -148,6 +188,37 @@
     trackVictim(t);
   }
   function consumeSunMark(t) { if (t) t._jfSunT = 0; }
+  /* ===== v0.24.0 火形态重做：安全隐患 / 灼烧 / 肉饼(zip) / 愤怒 ===== */
+  function addHazard(t, n) {
+    if (!t || !n) return;
+    if (jfOnline()) n *= 0.5;             // 联机：所有安全隐患获取减半
+    t._jfHazard = Math.round(((t._jfHazard || 0) + n) * 10) / 10;
+    trackVictim(t);
+  }
+  function applyBlaze(t, owner) {
+    if (!t) return;
+    t._jfBlazeT = 2 * SEC; t._jfBlazeTick = 30; t._jfBlazeOwner = owner; trackVictim(t);
+  }
+  function pendingToWinter(s) { return !!(s && s.summer && s.domainT > 0 && !s.formSwitched && s.domainTarget === false); }
+  function fireBuff(s) { return !!(s && s.summer && s.swordT > 0 && s.swordKind === 'fire'); }
+  function applyPatty(t) {
+    if (!t) return;
+    t._jfPattyT = (jfOnline() ? 1.2 : 2) * SEC; t.stun = Math.max(t.stun || 0, t._jfPattyT); t._jfAnger = false; trackVictim(t);
+  }
+  function detonateHazards(g, t, label) {
+    if (!t) return 0;
+    const layers = Math.max(0, t._jfHazard || 0);
+    if (layers <= 0) { floatText(t, '纵 火 · 无 隐 患', '#ffb15c', 16, 54); return 0; }
+    t._jfHazard = 0;
+    const dmg = layers * 20;
+    hitOnce(g, dmg, 'jifeng_arson');
+    safe(() => sfx.jfSunExplode(true));
+    sparks(t.x, t.y - (t.h || 74) * 0.52, 46, '#ffb15c', 11, 52);
+    ring(t.x, t.y - (t.h || 74) * 0.5, 145, '#ffd36a', 20, 5);
+    floatText(t, (label || '纵 火') + ' · ' + layers + ' 层 = ' + (jfOnline() ? layers * 11 : dmg), '#ffd36a', 22, 58);
+    safe(() => { doShake(11); doFlash('#ff9b42', .2); });
+    return dmg;
+  }
   function floatText(t, text, color, size, dy) {
     if (!t) return;
     safe(() => floater(t.x, t.y - (t.h || 70) - (dy || 34), text, color, size || 18));
@@ -161,6 +232,7 @@
   J.atk = function () {
     const g = gojo; if (!actorKey(g) || g.hp <= 0) return;
     const s = stateOf(g);
+    if (s.qCharge || (s.ult && frame < s.ult.end)) return;
     const buff = s.swordT > 0;
     const kind = s.swordKind || 'ice';
     // 夏季专属 F「离火金乌式」：普攻化为远程金乌火羽，不再近身挥砍
@@ -216,11 +288,159 @@
     const dealt = hitOnce(g, ev.dmg, ev.sword ? 'jifeng_sword_atk' : 'jifeng_atk');
     if (dealt > 0 || train()) {
       safe(() => sfx.jfHit(ev.sword, s.summer));
-      if (ev.sword) applySlow(t, 2 * SEC);
+      if (ev.sword) applySlow(t, (jfOnline() ? 1 : 2) * SEC);
       if (s.summer) applyBurn(t, g);
       sparks(t.x, t.y - (t.h || 74) * 0.55, ev.sword ? 14 : 8, s.summer ? FIRE_COLOR : (ev.sword ? '#b8f4ff' : '#8fe8ff'), ev.sword ? 6 : 4, 24);
       if (ev.sword) ring(cx, cy + 12, 54, s.summer ? '#ffd28a' : '#a8efff', 10, 2.6);
     }
+  }
+
+  /* ====================== v0.24.0 火形态 · 技能一「烈火猪咪拳」 ====================== */
+  function fireQStart(g, s) {
+    if (s.qCharge || s.ghost || s.ult) return;
+    s.qCharge = { start: frame, end: frame + 2 * SEC, enhanced: false };
+    setCd('q', 480);
+    g.vx = 0; safe(() => sfx.jfSunEcast(true));
+    floatText(g, '烈火猪咪拳 · 蓄力', '#ffb15c', 17, 42);
+    // 在「夏季按 R」的转冬窗口里接着蓄力：暂缓转冬，保证后续还能接 F 滚木放大招
+    if (pendingToWinter(s)) { s.ultSeq = 'charging'; s.summerAt = Math.max(s.summerAt, s.qCharge.end + 2.2 * SEC); }
+  }
+  function releaseFireQ(g, s, q) {
+    s.qCharge = null; s.fireQRecentUntil = frame + 30;
+    const dir = g.facing || 1, fromX = g.x, dist = (q.enhanced ? 360 : 330) * (jfOnline() ? 0.8 : 1);
+    const right = safe(() => duelRight(30), W - 30) || (W - 30);
+    g.x = clamp(g.x + dir * dist, 28, right); g.vx = 0; g.blinkInvuln = Math.max(g.blinkInvuln || 0, 10);
+    safe(() => sfx.jfQ(true, true));
+    s.dashFx = { t: frame, fromX, toX: g.x, dir, enhanced: q.enhanced };
+    const col = q.enhanced ? '#fff0a8' : '#ff9b42';
+    for (let i = 0; i < 14; i++) { const p = i / 13; safe(() => particles.push({ x: fromX + (g.x - fromX) * p, y: g.y - 18 - (i % 4) * 13 - Math.sin(i) * 6, vx: -dir * (1.4 + (i % 3) * .4), vy: -.7 - (i % 3) * .3, t: 0, life: 20 + (i % 5) * 2, color: i % 3 === 0 ? '#fff5c0' : (i % 3 === 1 ? col : '#ff6a3d'), size: 3 + (i % 4) })); }
+    const t = targetOf(g), lo = Math.min(fromX, g.x) - 38, hi = Math.max(fromX, g.x) + 38;
+    const hit = t && t.hp > 0 && t.x >= lo && t.x <= hi && Math.abs((t.y || 0) - (g.y || 0)) <= 168;
+    if (hit) resolveFireQHit(g, t, q.enhanced, false);
+    if (s.ultSeq === 'charging') { s.ultSeq = 'await_roll'; s.ultDeadline = frame + 3.2 * SEC; s.summerAt = Math.max(s.summerAt, s.ultDeadline + 20); }
+  }
+  function resolveFireQHit(g, t, enhanced, ultBonus) {
+    if (!t || t.hp <= 0) return false;
+    const dealt = hitOnce(g, 198, 'jifeng_fire_q');
+    if (dealt <= 0 && !train()) return false;
+    const frozen = (t._jfFrostT || 0) > 0;
+    if (frozen) { hitOnce(g, 150, 'jifeng_melt'); floatText(t, '融 化 +150', '#ffd36a', 21, 74); }
+    applyBlaze(t, g);
+    if (enhanced) addHazard(t, 5);
+    if (ultBonus) { addHazard(t, 10); floatText(t, '猪咪的荣誉 · +10 安全隐患', '#ffe08a', 18, 92); }
+    safe(() => sfx.jfSunQHit(enhanced));
+    sparks(t.x, t.y - (t.h || 74) * .55, enhanced ? 34 : 26, enhanced ? '#ffe08a' : '#ffb15c', enhanced ? 10 : 8, 44);
+    ring(t.x, t.y - (t.h || 74) * .5, enhanced ? 112 : 92, enhanced ? '#fff0a8' : '#ff9b42', 16, 4.2);
+    safe(() => { doShake(enhanced ? 10 : 7); doFlash('#ffb15c', enhanced ? .18 : .1); });
+    floatText(t, enhanced ? '烈 火 猪 咪 拳 · 淬 火' : '烈 火 猪 咪 拳', '#ffd36a', enhanced ? 21 : 19, 52);
+    return true;
+  }
+
+  /* ============ 火形态 · 技能二「鬼火」 / 领域过渡期「冰火两重天」 ============ */
+  function startGhost(g, s) {
+    if (s.ghost || s.qCharge || s.ult) return;
+    s.ghost = { stage: 1, enhanced: false, launched: 0, start: frame }; setCd('e', 0);
+    safe(() => sfx.jfSunEcast(false));
+    floatText(g, '鬼火 · 凝聚十枚', '#8ff5d2', 17, 42);
+  }
+  function launchGhostVolley(g, s) {
+    const gh = s.ghost; if (!gh || gh.stage !== 1) return;
+    gh.stage = 2; gh.start = frame; gh.launched = 0; setCd('e', jfOnline() ? 660 : 480);
+    floatText(g, gh.enhanced ? '鬼火 · 淬火齐射' : '鬼火 · 齐射', '#9fffe0', 17, 42);
+  }
+  function launchOneGhost(g, gh, idx) {
+    const dir = g.facing || 1, ang = idx * Math.PI * 2 / 10, obj = g._jf || g;
+    sGhostPendingInc(g);
+    (g._jf.shots).push({ kind: 'ghostFire', idx, enhanced: gh.enhanced, born: frame, due: frame + 6, sx: g.x + Math.cos(ang) * 30 - dir * 8, sy: g.y - (g.h || 74) * .58 + Math.sin(ang) * 22 });
+    safe(() => sfx.jfSunOrb(idx, gh.enhanced));
+    if (idx === 0) gh.fireStart = frame;
+  }
+  function sGhostPendingInc(g) { const s = stateOf(g); s.ghostPending = (s.ghostPending || 0) + 1; }
+  function resolveGhostFire(g, shot) {
+    const t = targetOf(g), marked = !!(t && (t._jfFrostT || 0) > 0);
+    let layers = 10 + (marked ? .5 : 0) + (shot.enhanced ? 2 : 0);
+    if (t && t.hp > 0) {
+      const dmg = 15 + (marked ? 5 : 0), dealt = hitOnce(g, dmg, shot.enhanced ? 'jifeng_ghost_enhanced' : 'jifeng_ghost');
+      if (dealt > 0 || train()) {
+        addHazard(t, layers);
+        safe(() => sfx.jfSunOrbHit(shot.idx, shot.enhanced));
+        sparks(t.x, t.y - (t.h || 74) * .55, shot.enhanced ? 10 : 7, shot.enhanced ? '#fff0a8' : '#8ff5d2', 5, 24);
+        ring(t.x, t.y - (t.h || 74) * .5, shot.enhanced ? 44 : 32, shot.enhanced ? '#ffd36a' : '#8ff5d2', 8, 2);
+      }
+    }
+    sGhostPendingDec(g, shot.enhanced);
+  }
+  function sGhostPendingDec(g, enhanced) {
+    const s = stateOf(g); s.ghostPending = Math.max(0, (s.ghostPending || 0) - 1);
+    if (s.ghostPending > 0) return;
+    const t = targetOf(g);
+    // 鬼火技能结束：四周温度升高，无论是否命中都解除极冰印记
+    if (t && (t._jfFrostT || 0) > 0) { t._jfFrostT = 0; floatText(t, '极冰印记 · 蒸散', '#ffd36a', 16, 72); }
+    if (enhanced && t) detonateHazards(g, t, '纵 火');
+  }
+  // 领域＋技能二：与冬季共用同一组合技——冰火两重天（五冰矛 + 五鬼火）
+  function castIceFireTwice(g, s) {
+    if (s.ghost || s.qCharge || s.ult) return;
+    setCd('e', jfOnline() ? 660 : 480); safe(() => sfx.jfSunEcast(true));
+    s.hang = { castFrame: frame, enhanced: false, launched: 0, dmg: 48.7, fire: false, mixed: true };
+    s.iceFireExtra = { start: frame, launched: 0 };
+    floatText(g, '冰火两重天 · 组合技', '#bff6ff', 18, 42);
+  }
+
+  /* ============ 火形态 · 技能三「淬火工艺」/ 过渡「滚木」/ 组合技 / 大招 ============ */
+  function castBorrow(g, s) {
+    const q = s.qCharge; s.qCharge = null; s.ultSeq = null; s.ultDeadline = -1;
+    setCd('r', jfOnline() ? 2700 : 1800); setCd('q', Math.max(480, g.cds.q || 0));
+    const dir = g.facing || 1, fromX = g.x, right = safe(() => duelRight(30), W - 30) || (W - 30);
+    g.x = clamp(g.x + dir * (jfOnline() ? 470 : 620), 28, right); g.vx = 0; g.blinkInvuln = Math.max(g.blinkInvuln || 0, 16);
+    safe(() => sfx.jfQ(true, true)); safe(() => doShake(8));
+    s.dashFx = { t: frame, fromX, toX: g.x, dir, enhanced: true };
+    for (let i = 0; i < 18; i++) { const p = i / 17; safe(() => particles.push({ x: fromX + (g.x - fromX) * p, y: g.y - 18 - (i % 5) * 11, vx: -dir * (2 + (i % 4) * .5), vy: -.6 - (i % 3) * .4, t: 0, life: 22 + i % 6, color: i % 2 ? '#ffd36a' : '#ff8a3d', size: 3 + i % 4 })); }
+    floatText(g, '借 过 一 下 !', '#ffe08a', 24, 48);
+    const t = targetOf(g), lo = Math.min(fromX, g.x) - 42, hi = Math.max(fromX, g.x) + 42;
+    if (t && t.hp > 0 && t.x >= lo && t.x <= hi && Math.abs((t.y || 0) - (g.y || 0)) <= 175) {
+      hitOnce(g, 400, 'jifeng_borrow'); applyPatty(t);
+      safe(() => sfx.jfSunExplode(true));
+      sparks(t.x, t.y - (t.h || 74) * .5, 44, '#ffe08a', 11, 54); ring(t.x, t.y - (t.h || 74) * .5, 150, '#ffd36a', 20, 5);
+      floatText(t, '肉 饼 · zip. 2秒', '#ffd36a', 22, 58);
+      safe(() => { doShake(12); doFlash('#ffd36a', .24); });
+    }
+  }
+  function castRollingLog(g, s) {
+    setCd('f', 900); safe(() => sfx.jfDragonLaunch());
+    s.shots.push({ kind: 'rollingLog', born: frame, due: frame + 9, sx: g.x + (g.facing || 1) * 26, sy: g.y - 30, dir: g.facing || 1 });
+    sparks(g.x, g.y - 28, 16, '#d9a55a', 6, 32); floatText(g, '滚 木', '#ffd36a', 19, 42);
+  }
+  function resolveRollingLog(g) {
+    const t = targetOf(g); if (!t || t.hp <= 0) return;
+    const dir = g.facing || 1, ahead = (t.x - g.x) * dir; if (ahead < -30 || ahead > 560) return;
+    const dealt = hitOnce(g, 80, 'jifeng_rolling_log');
+    if (dealt <= 0 && !train()) return;
+    applyBurn(t, g, 3 * SEC); t.stun = Math.max(t.stun || 0, (jfOnline() ? 0.8 : 1.5) * SEC);
+    safe(() => sfx.jfHit(false, true)); sparks(t.x, t.y - 34, 22, '#d9a55a', 8, 36); ring(t.x, t.y - 34, 74, '#ffd36a', 14, 4);
+    floatText(t, '滚 木 · 80', '#ffd36a', 18, 54);
+  }
+  function castUlt(g, s) {
+    s.ultSeq = null; s.ultDeadline = -1; s.qCharge = null; s.ghost = null;
+    setCd('f', 1200); setCd('r', 1800);
+    s.ult = { start: frame, end: frame + 86, punchFrames: [frame + 18, frame + 32, frame + 46], punched: 0, hitDone: false };
+    safe(() => sfx.jfR()); safe(() => sfx.jfPhoenixLaunch());
+    safe(() => announce('猪咪的荣誉', '蒙命龙 · 三连猪咪拳 —— 李季风：淬火烈火猪咪拳！', '#ffe08a', 150));
+    safe(() => { doFlash('#ffd36a', .3); doShake(10); });
+    sparks(g.x, g.y - (g.h || 74) * .55, 42, '#ffe08a', 10, 58); ring(g.x, g.y - 38, 180, '#ffd36a', 24, 6);
+  }
+  function tickUlt(g, s) {
+    const u = s.ult; if (!u) return;
+    const t = targetOf(g);
+    while (u.punched < 3 && frame >= u.punchFrames[u.punched]) {
+      u.punched++;
+      if (t && t.hp > 0) { hitOnce(g, 40, 'jifeng_ult_meng_punch'); sparks(t.x, t.y - (t.h || 74) * .55, 18, '#8ff5d2', 8, 34); ring(t.x, t.y - 36, 60, '#8ff5d2', 11, 3.2); floatText(t, '蒙命龙 · 猪咪拳 40', '#a9ffe6', 17, 54 + u.punched * 13); safe(() => sfx.jfQ(false, false)); }
+    }
+    if (!u.hitDone && frame >= u.punchFrames[2] + 10) {
+      u.hitDone = true;
+      if (t && t.hp > 0) { resolveFireQHit(g, t, true, true); detonateHazards(g, t, '猪咪的荣誉 · 纵火'); }
+    }
+    if (frame >= u.end) { s.ult = null; }   // 大招结束不强制转冬：是否回到冬季由玩家按 R 自主选择
   }
 
   /* ====================== 夏季专属 Q：炎凰冲拳 ====================== */
@@ -265,7 +485,7 @@
   J.q = function () {
     const g = gojo; if (!actorKey(g) || g.hp <= 0) return;
     const s = stateOf(g);
-    if (s.summer) { summerQ(g, s); return; }
+    if (s.summer) { fireQStart(g, s); return; }
     const enhanced = s.swordT > 0 && (s.swordKind || 'ice') === 'ice';
     const dir = g.facing || 1;
     const fromX = g.x;
@@ -295,7 +515,7 @@
     const base = hitOnce(g, 150, 'jifeng_q');
     if (base <= 0 && !train()) return;
     safe(() => sfx.jfQHit(enhanced ? 'shatter' : (hadMark ? 'destroy' : 'normal'), s.summer));
-    t.stun = Math.max(t.stun || 0, 3 * SEC);
+    t.stun = Math.max(t.stun || 0, (jfOnline() ? 2 : 3) * SEC);
     safe(() => { t.vx = (g.facing || 1) * 5; });
     const col = s.summer ? '#ffb15c' : '#8eeaff';
     sparks(t.x, t.y - (t.h || 74) * 0.55, 22, col, 8, 38);
@@ -305,7 +525,7 @@
       // 破碎：无视印记直接追加 250，并施加 5 秒易伤
       hitOnce(g, 250, 'jifeng_shatter');
       consumeMark(t);
-      applyVuln(t, 5 * SEC);
+      applyVuln(t, (jfOnline() ? 3 : 5) * SEC);
       floatText(t, '破 碎', '#ffe7a8', 24, 54);
     } else if (hadMark) {
       // 破坏：消耗极冰印记追加 200
@@ -331,9 +551,14 @@
   J.e = function () {
     const g = gojo; if (!actorKey(g) || g.hp <= 0) return;
     const s = stateOf(g);
-    if (s.summer) { summerE(g, s); return; }
+    if (s.summer) {
+      if (pendingToWinter(s)) { castIceFireTwice(g, s); return; }
+      if (s.qCharge || s.ult) return;
+      if (s.ghost && s.ghost.stage === 1) launchGhostVolley(g, s); else startGhost(g, s);
+      return;
+    }
     const enhanced = s.swordT > 0 && (s.swordKind || 'ice') === 'ice';
-    setCd('e', 360);
+    setCd('e', jfOnline() ? 480 : 360);
     safe(() => sfx.jfEcast(enhanced));
     s.hang = { castFrame: frame, enhanced, launched: 0, dmg: enhanced ? 78 : 48.7 };
     s.formFx = frame;
@@ -367,11 +592,11 @@
     if (dealt <= 0 && !train()) return;
     safe(() => sfx.jfSpearHit(shot.idx, shot.enhanced, s.summer));
     if (shot.enhanced) {
-      applyFreeze(t, 2 * SEC);
-      applyMark(t, 11 * SEC);
+      applyFreeze(t, (jfOnline() ? 1 : 2) * SEC);
+      applyMark(t, (jfOnline() ? 6 : 11) * SEC);
     } else {
-      applySlow(t, 3 * SEC);
-      applyMark(t, 5 * SEC);
+      applySlow(t, (jfOnline() ? 1.5 : 3) * SEC);
+      applyMark(t, (jfOnline() ? 3 : 5) * SEC);
     }
     if (s.summer) applyBurn(t, g);
     const col = s.summer ? '#ffd08a' : (shot.enhanced ? '#d8fbff' : '#8deaff');
@@ -411,23 +636,29 @@
   J.f = function () {
     const g = gojo; if (!actorKey(g) || g.hp <= 0) return;
     const s = stateOf(g);
-    setCd('f', 900);
-    // 夏季专属 F「离火金乌式」：12 秒金乌真火附体，普攻化为远程火羽
     if (s.summer) {
-      safe(() => sfx.jfF(true));
-      s.swordT = 12 * SEC;
-      s.swordKind = 'fire';
-      s.swordReady = false;
-      s.swordFx = frame;
-      s.formFx = frame;
-      safe(() => { doFlash('#ffc66e', .24); doShake(6); });
-      sparks(g.x, g.y - (g.h || 74) * 0.6, 34, '#ffb15c', 8, 50);
-      ring(g.x, g.y - (g.h || 74) * 0.55, 96, '#ffd36a', 18, 4.5);
-      safe(() => announce('离火金乌式', '金乌真火附体 —— 12 秒内普攻化为远程火羽（54 伤害并灼烧），炎凰冲拳与流火连珠获得强化。', '#ffc66e', 140));
+      // 淬火工艺：本身不攻击，只能在技能一蓄力 / 技能二一段凝聚时作为强化键
+      if (s.qCharge) {
+        s.qCharge.enhanced = true; setCd('f', 60); safe(() => sfx.jfF(true));
+        sparks(g.x, g.y - 40, 22, '#ffd36a', 7, 36); ring(g.x, g.y - 36, 72, '#ffd36a', 15, 4);
+        floatText(g, '淬火工艺 · 烈火猪咪拳强化', '#ffe08a', 18, 46); return;
+      }
+      if (s.ghost && s.ghost.stage === 1) {
+        s.ghost.enhanced = true; setCd('f', 60); safe(() => sfx.jfF(true));
+        sparks(g.x, g.y - 42, 22, '#8ff5d2', 7, 36); ring(g.x, g.y - 36, 70, '#ffd36a', 15, 4);
+        floatText(g, '淬火工艺 · 鬼火激活纵火', '#ffe08a', 18, 46); return;
+      }
+      // 夏季按 R 的转冬过渡窗口：F 变为滚木；若已按 R→Q 则接 F 触发大招
+      if (pendingToWinter(s)) {
+        if (s.ultSeq === 'await_roll' && frame <= s.ultDeadline) { castUlt(g, s); return; }
+        castRollingLog(g, s); return;
+      }
+      floatText(g, '淬火工艺 · 需配合技能一或技能二', '#ffd36a', 16, 42);
       return;
     }
+    setCd('f', 900);
     safe(() => sfx.jfF(s.summer));
-    s.swordT = 15 * SEC;
+    s.swordT = (jfOnline() ? 10 : 15) * SEC;
     s.swordKind = 'ice';
     s.swordReady = false;
     s.swordFx = frame;
@@ -462,8 +693,8 @@
     const dealt = hitOnce(g, 60, 'jifeng_dragon_sword');
     if (dealt <= 0 && !train()) return;
     safe(() => sfx.jfDragonHit(s.summer));
-    applyFreeze(t, 2 * SEC);
-    applyMark(t, 10 * SEC);
+    applyFreeze(t, (jfOnline() ? 1 : 2) * SEC);
+    applyMark(t, (jfOnline() ? 5 : 10) * SEC);
     if (s.summer) applyBurn(t, g);
     sparks(t.x, t.y - (t.h || 74) * 0.55, 26, '#c8f7ff', 9, 42);
     ring(t.x, t.y - (t.h || 74) * 0.5, 105, '#d5f8ff', 18, 5);
@@ -496,7 +727,9 @@
   J.r = function () {
     const g = gojo; if (!actorKey(g) || g.hp <= 0) return;
     const s = stateOf(g);
-    setCd('r', 1800);
+    // 组合技1「技能1＋领域」：烈火猪咪拳蓄力中按 R → 借过一下（先Q后R）
+    if (s.summer && s.qCharge) { castBorrow(g, s); return; }
+    setCd('r', jfOnline() ? 2700 : 1800);
     safe(() => sfx.jfR());
     const toSummer = !s.summer;              // 冬季展开转夏，夏季展开则转回冬季
     s.domainT = 15 * SEC;
@@ -542,15 +775,19 @@
   J.blink = function () {
     const g = gojo; if (!actorKey(g) || g.hp <= 0) return;
     const s = stateOf(g);
+    if (s.qCharge || s.ult) return;
     setCd('blink', 150);
-    safe(() => blinkMove(145, 14, 64, s.summer ? FIRE_COLOR : ICE_COLOR, s.summer ? '季风 · 炎步' : '季风 · 冰步', 'jfBlink'));
+    safe(() => blinkMove(jfOnline() ? 105 : 145, jfOnline() ? 8 : 14, jfOnline() ? 46 : 64, s.summer ? FIRE_COLOR : ICE_COLOR, s.summer ? '季风 · 炎步' : '季风 · 冰步', 'jfBlink'));
   };
 
   /* ====================== 每帧推进 ====================== */
   function tickActor(g) {
     if (!actorKey(g)) return;
     const s = stateOf(g);
-    if (g.hp <= 0) { s.melee.length = 0; s.shots.length = 0; s.hang = null; return; }
+    if (g.hp <= 0) { s.melee.length = 0; s.shots.length = 0; s.hang = null; s.qCharge = null; s.ghost = null; s.ult = null; s.ultSeq = null; return; }
+    if (s.qCharge && frame >= s.qCharge.end) releaseFireQ(g, s, s.qCharge);
+    if (s.qCharge) { g.vx = 0; }
+    if (s.ult) tickUlt(g, s);
     if (s.swordT > 0) {
       s.swordT--;
       if (s.swordT === 0) {
@@ -573,8 +810,6 @@
         s.formSwitched = true;
         if (s.domainTarget) enterSummer(g); else enterWinter(g, false);
       }
-      // 领域自然结束：夏季回归冬季，完整走完一轮「冬 → 夏 → 冬」
-      if (s.domainT === 0 && s.summer) enterWinter(g, true);
     }
     // 已排队的近战普攻
     for (let i = s.melee.length - 1; i >= 0; i--) {
@@ -588,11 +823,25 @@
       }
       if (s.hang.launched >= 5) s.hang = null;
     }
+    // 鬼火二段：依次发射十枚；一段仅凝聚时不消耗冷却
+    if (s.ghost && s.ghost.stage === 2) {
+      while (s.ghost.launched < 10 && frame >= s.ghost.start + s.ghost.launched * 3) {
+        const idx = s.ghost.launched++;
+        launchOneGhost(g, s.ghost, idx);
+      }
+      if (s.ghost.launched >= 10) s.ghost = null;
+    }
+    // 冰火两重天：冰矛五连之后追加五枚鬼火
+    if (s.iceFireExtra && s.iceFireExtra.launched < 5 && frame >= s.iceFireExtra.start + 36 + s.iceFireExtra.launched * 6) {
+      launchOneGhost(g, { enhanced: false }, s.iceFireExtra.launched++);
+    }
     // 飞行物 / 冰龙长剑
     for (let i = s.shots.length - 1; i >= 0; i--) {
       if (frame >= s.shots[i].due) {
         const shot = s.shots.splice(i, 1)[0];
         if (shot.kind === 'iceSpear') resolveIceSpear(g, shot);
+        else if (shot.kind === 'ghostFire') resolveGhostFire(g, shot);
+        else if (shot.kind === 'rollingLog') resolveRollingLog(g);
         else if (shot.kind === 'fireOrb') resolveFireOrb(g, shot);
         else if (shot.kind === 'fireFeather') resolveFireFeather(g, shot);
         else if (shot.kind === 'firePhoenix') resolvePhoenix(g, shot);
@@ -609,6 +858,33 @@
       if ((t._jfSunT || 0) > 0) t._jfSunT--;
       if ((t._jfVulnT || 0) > 0) t._jfVulnT--;
       if ((t._jfFreezeT || 0) > 0) t._jfFreezeT--;
+      // 烈火猪咪拳的「灼烧」：每 0.5 秒 67 点，并在每次跳伤时叠加 1 层安全隐患
+      if ((t._jfBlazeT || 0) > 0) {
+        const wasTick = (t._jfBlazeTick == null ? 30 : t._jfBlazeTick) <= 1;
+        t._jfBlazeT--;
+        t._jfBlazeTick = (t._jfBlazeTick == null ? 30 : t._jfBlazeTick) - 1;
+        if (wasTick) {
+          t._jfBlazeTick = 30;
+          const owner = t._jfBlazeOwner;
+          if (owner && owner.hp > 0 && t.hp > 0) {
+            const blazeDmg = (typeof NETG !== 'undefined' && NETG && NETG.on) ? 40 : 67;
+            safe(() => withCast({ caster: owner, target: t }, () => damageSukuna(blazeDmg, 'jifeng_blaze', 0, false, { dot: true })));
+            addHazard(t, 1);
+            safe(() => sfx.jfSunOrbHit(0, false));
+          }
+        }
+        if (t._jfBlazeT <= 0) t._jfBlazeOwner = null;
+      }
+      // 肉饼 / zip. 形态：2 秒无敌且不能行动，复原时给敌人叠加「愤怒」
+      if ((t._jfPattyT || 0) > 0) {
+        t._jfPattyT--; t.stun = Math.max(t.stun || 0, 1);
+        if (t._jfPattyT === 0) {
+          t._jfAnger = true;
+          floatText(t, '愤 怒 · 下次伤害 ×3', '#ff7a5a', 20, 68);
+          sparks(t.x, t.y - (t.h || 74) * .55, 26, '#ff6a4d', 8, 40); ring(t.x, t.y - 40, 100, '#ff6a4d', 18, 4);
+          safe(() => sfx.jfSunExplode(true));
+        }
+      }
       if ((t._jfBurnT || 0) > 0 && t.hp > 0) {
         t._jfBurnT--;
         if (t._jfBurnTick == null) t._jfBurnTick = SEC;
@@ -617,12 +893,13 @@
           t._jfBurnTick = SEC;
           const owner = t._jfBurnOwner;
           if (owner && owner.hp > 0) {
-            safe(() => withCast({ caster: owner, target: t }, () => damageSukuna(8, 'jifeng_burn', 0, false, { dot: true })));
+            const burnDmg = (typeof NETG !== 'undefined' && NETG && NETG.on) ? 6 : 8;
+            safe(() => withCast({ caster: owner, target: t }, () => damageSukuna(burnDmg, 'jifeng_burn', 0, false, { dot: true })));
           } else if (t._jfBurnT === 0) { t._jfBurnOwner = null; }
         }
       }
       if (t._jfBurnT <= 0) t._jfBurnOwner = null;
-      if (!((t._jfFrostT || 0) > 0) && !((t._jfSunT || 0) > 0) && !((t._jfVulnT || 0) > 0) && !((t._jfFreezeT || 0) > 0) && !((t._jfBurnT || 0) > 0)) J.victims.splice(i, 1);
+      if (!((t._jfFrostT || 0) > 0) && !((t._jfSunT || 0) > 0) && !((t._jfVulnT || 0) > 0) && !((t._jfFreezeT || 0) > 0) && !((t._jfBurnT || 0) > 0) && !((t._jfBlazeT || 0) > 0) && !((t._jfPattyT || 0) > 0) && !((t._jfHazard || 0) > 0)) J.victims.splice(i, 1);
     }
   }
 
@@ -634,6 +911,7 @@
     tickVictims();
   };
   J.stateOf = stateOf;
+  J.moveLocked = function (g) { return !!(g && g._jf && (g._jf.qCharge || g._jf.ult)); };
 
   /* ====================== 自绘：李季风 ====================== */
   function rr(c, x, y, w, h, r) {
@@ -994,6 +1272,7 @@
 
   function drawShots(c, g, s) {
     const t = targetOf(g);
+    const fr = typeof frame !== 'undefined' ? frame : 0;
     for (const shot of s.shots) {
       const p = clamp((frame - shot.born) / Math.max(1, shot.due - shot.born), 0, 1);
       const tx = t && t.hp > 0 ? t.x : g.x + (g.facing || 1) * 180;
@@ -1028,6 +1307,17 @@
       } else if (shot.kind === 'firePhoenix') {
         const sc = 1.12 + p * .22;
         c.save(); c.translate(x, y); c.scale(sc, sc); drawFirePhoenix(c, 0, 0, ang, p); c.restore();
+      } else if (shot.kind === 'ghostFire') {
+        // 鬼火：青绿色阴火，与离火/灼烧的橙红区分；淬火强化后带金边
+        c.save(); const trail = c.createLinearGradient(shot.sx, shot.sy, x, y); trail.addColorStop(0, 'rgba(80,255,200,0)'); trail.addColorStop(1, shot.enhanced ? 'rgba(255,225,130,.9)' : 'rgba(143,245,210,.88)');
+        c.strokeStyle = trail; c.lineWidth = shot.enhanced ? 5 : 3.6; c.lineCap = 'round'; c.shadowColor = shot.enhanced ? '#ffd36a' : '#62ffd2'; c.shadowBlur = 12; c.beginPath(); c.moveTo(shot.sx, shot.sy); c.lineTo(x, y); c.stroke(); c.restore();
+        c.save(); c.globalCompositeOperation = 'lighter'; const gg = c.createRadialGradient(x - 1.5, y - 2, .5, x, y, shot.enhanced ? 15 : 11); gg.addColorStop(0, '#ffffff'); gg.addColorStop(.25, shot.enhanced ? '#fff0a8' : '#b9ffe9'); gg.addColorStop(.55, shot.enhanced ? 'rgba(255,180,80,.8)' : 'rgba(68,238,190,.75)'); gg.addColorStop(1, 'rgba(40,200,160,0)'); c.fillStyle = gg; c.beginPath(); c.arc(x, y, shot.enhanced ? 15 : 11, 0, Math.PI * 2); c.fill(); c.restore();
+      } else if (shot.kind === 'rollingLog') {
+        c.save(); c.translate(x, g.y - 27); c.rotate((fr * .38) * (shot.dir || 1));
+        const lg = c.createLinearGradient(-24, 0, 24, 0); lg.addColorStop(0, '#5a321d'); lg.addColorStop(.5, '#c98b4d'); lg.addColorStop(1, '#5a321d'); c.fillStyle = lg; c.strokeStyle = '#2e160d'; c.lineWidth = 2;
+        rr(c, -25, -13, 50, 26, 11); c.fill(); c.stroke();
+        c.strokeStyle = 'rgba(255,221,160,.55)'; c.lineWidth = 1.4; for (let k = -15; k <= 15; k += 10) { c.beginPath(); c.moveTo(k, -10); c.quadraticCurveTo(k + 5, 0, k, 10); c.stroke(); }
+        c.fillStyle = '#ffb15c'; c.globalAlpha = .65; c.beginPath(); c.arc(-22, -4, 5, 0, 7); c.fill(); c.restore();
       }
     }
   }
@@ -1103,6 +1393,30 @@
       }
       c.restore();
     }
+    // v0.24.0 火形态：灼烧（高频67）、安全隐患层数、肉饼zip.、愤怒
+    if ((t._jfBlazeT || 0) > 0) {
+      c.save(); c.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 11; i++) { const ph = fr * .23 + i * .93, x = t.x + Math.sin(ph) * w * .58, y = t.y - 3 - ((fr * 1.9 + i * 23) % (h * .98)); c.globalAlpha = .42 + .32 * Math.sin(ph * .8); const fg = c.createRadialGradient(x, y, 0, x, y, 10 + i % 4); fg.addColorStop(0, '#fff8c8'); fg.addColorStop(.35, '#ffb347'); fg.addColorStop(.72, 'rgba(255,96,45,.72)'); fg.addColorStop(1, 'rgba(255,70,35,0)'); c.fillStyle = fg; c.beginPath(); c.ellipse(x, y, 6 + i % 4 * 2, 12 + i % 3 * 4, Math.sin(ph) * .32, 0, Math.PI * 2); c.fill(); }
+      c.restore();
+    }
+    if ((t._jfHazard || 0) > 0) {
+      c.save(); c.textAlign = 'center'; c.font = 'bold 13px "Microsoft YaHei",sans-serif';
+      const txt = '安全隐患 ×' + (Math.round((t._jfHazard || 0) * 10) / 10) + '  (纵火 ' + Math.round((t._jfHazard || 0) * 20) + ')';
+      const yy = t.y - h - ((t._jfFrostT || 0) > 0 ? 40 : 28);
+      c.fillStyle = 'rgba(24,10,6,.78)'; rr(c, t.x - 95, yy - 14, 190, 20, 7); c.fill();
+      c.fillStyle = '#ffd36a'; c.shadowColor = '#ff7a2a'; c.shadowBlur = 8; c.fillText(txt, t.x, yy); c.restore();
+    }
+    if ((t._jfPattyT || 0) > 0) {
+      c.save(); c.globalAlpha = .9; const zx = t.x - w * .72, zy = t.y - h * .82, zw = w * 1.44, zh = h * .8;
+      const zg = c.createLinearGradient(zx, zy, zx + zw, zy + zh); zg.addColorStop(0, '#8a4b2a'); zg.addColorStop(.48, '#d78b45'); zg.addColorStop(1, '#6b2f1e');
+      rr(c, zx, zy, zw, zh, 10); c.fillStyle = zg; c.fill(); c.strokeStyle = '#ffe0a0'; c.lineWidth = 2; c.stroke();
+      c.fillStyle = 'rgba(255,240,190,.3)'; for (let i = 0; i < 4; i++) c.fillRect(zx + 6 + i * (zw - 12) / 4, zy + 5, 5, zh - 10);
+      c.fillStyle = '#fff4cf'; c.font = 'bold 16px "Microsoft YaHei",sans-serif'; c.textAlign = 'center'; c.shadowColor = '#ff9b42'; c.shadowBlur = 8; c.fillText('zip.', t.x, zy + zh * .55);
+      c.font = 'bold 12px "Microsoft YaHei",sans-serif'; c.fillText('肉饼 · 无敌 ' + Math.ceil(t._jfPattyT / SEC) + 's', t.x, zy - 9); c.restore();
+    }
+    if (t._jfAnger) {
+      c.save(); c.textAlign = 'center'; c.font = 'bold 13px "Microsoft YaHei",sans-serif'; c.fillStyle = '#ff7a5a'; c.shadowColor = '#ff3b2a'; c.shadowBlur = 10; c.fillText('愤怒 · 下次伤害 ×3', t.x, t.y - h - 54); c.restore();
+    }
   }
 
   // 夏季形态的常驻火焰气息：即使领域结束、夏季形态仍保留时也一直可见
@@ -1165,6 +1479,30 @@
     }
   };
 
+  function drawFireChargeFx(c, g, s, fr) {
+    const q = s.qCharge; if (!q) return;
+    const p = clamp((frame - q.start) / Math.max(1, q.end - q.start), 0, 1), cx = g.x, cy = g.y - 34;
+    c.save(); c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 4; i++) { c.strokeStyle = (q.enhanced ? 'rgba(255,232,150,' : 'rgba(255,142,72,') + (0.28 + .42 * p) + ')'; c.lineWidth = 2 + p * 1.4; c.beginPath(); c.ellipse(cx, cy + 20, 28 + p * 42 + i * 7, 9 + p * 12 + i * 3, 0, 0, Math.PI * 2); c.stroke(); }
+    for (let i = 0; i < 10; i++) { const ph = (fr * .09 + i * .137) % 1, x = cx + Math.sin(i * 2.3 + fr * .05) * (24 + p * 20), y = g.y - ph * (80 + p * 26); c.globalAlpha = (1 - ph) * .8; c.fillStyle = q.enhanced ? '#fff0a8' : (i % 2 ? '#ffb15c' : '#ff7a3d'); c.beginPath(); c.ellipse(x, y, 2.4 + p * 1.6, 5 + p * 2, 0, 0, Math.PI * 2); c.fill(); }
+    c.restore(); c.save(); c.textAlign = 'center'; c.font = 'bold 13px "Microsoft YaHei",sans-serif'; c.fillStyle = q.enhanced ? '#ffe08a' : '#ffc66e'; c.shadowColor = '#ff7a2a'; c.shadowBlur = 8; c.fillText((q.enhanced ? '淬火 · ' : '') + '蓄力 ' + ((q.end - frame) / 60).toFixed(1) + 's', cx, g.y - (g.h || 74) - 28); c.restore();
+  }
+  function drawGhostOrbs(c, g, s, fr) {
+    const gh = s.ghost; if (!gh) return; const n = gh.stage === 1 ? 10 : Math.max(0, 10 - gh.launched);
+    c.save(); c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < n; i++) { const a = fr * .045 + i * Math.PI * 2 / 10, rx = 30 + (i % 2) * 9, x = g.x + Math.cos(a) * rx, y = g.y - (g.h || 74) * .57 + Math.sin(a) * 23, r = gh.enhanced ? 8.8 : 7.2; const gg = c.createRadialGradient(x - 1, y - 2, .5, x, y, r * 1.9); gg.addColorStop(0, '#ffffff'); gg.addColorStop(.24, gh.enhanced ? '#fff2ad' : '#b8ffe9'); gg.addColorStop(.55, gh.enhanced ? 'rgba(255,176,72,.8)' : 'rgba(72,242,191,.78)'); gg.addColorStop(1, 'rgba(30,180,150,0)'); c.fillStyle = gg; c.beginPath(); c.arc(x, y, r * 1.9, 0, Math.PI * 2); c.fill(); const tg = c.createLinearGradient(0, y - 24, 0, y); tg.addColorStop(0, 'rgba(50,220,180,0)'); tg.addColorStop(1, gh.enhanced ? 'rgba(255,200,100,.55)' : 'rgba(100,255,215,.56)'); c.fillStyle = tg; c.beginPath(); c.moveTo(x - 4, y + 2); c.quadraticCurveTo(x + Math.sin(fr * .2 + i) * 4, y - 15, x + 1, y - 25); c.quadraticCurveTo(x + 6, y - 9, x + 4, y + 2); c.closePath(); c.fill(); }
+    c.restore();
+  }
+  function drawUltFx(c, g, s, fr) {
+    const u = s.ult; if (!u) return; const p = clamp((frame - u.start) / Math.max(1, u.end - u.start), 0, 1), dir = g.facing || 1, t = targetOf(g);
+    const tx = t ? t.x : g.x + dir * 260, ty = t ? t.y - 42 : g.y - 44;
+    c.save(); c.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 3; k++) { if (u.punched <= k) continue; const age = clamp((frame - u.punchFrames[k]) / 18, 0, 1), x = g.x + dir * 35 + (tx - g.x - dir * 35) * age; drawFireOrb(c, x, g.y - 44 - k * 5, 15, 1, (1 - age * .55));
+      c.strokeStyle = 'rgba(160,255,225,' + (1 - age) * .8 + ')'; c.lineWidth = 4; c.beginPath(); c.moveTo(g.x + dir * 25, g.y - 44); c.quadraticCurveTo((g.x + x) / 2, g.y - 94 - Math.sin(fr * .2 + k) * 12, x, g.y - 44 - k * 5); c.stroke(); }
+    for (let i = 0; i < 8; i++) { const ph = (fr * .05 + i * .13) % 1, x = g.x + dir * (30 + p * 280) + Math.sin(i * 2.1 + fr * .12) * 20, y = g.y - 28 - ph * 72; c.globalAlpha = (1 - ph) * .7; c.fillStyle = i % 2 ? '#8ff5d2' : '#ffd36a'; c.beginPath(); c.arc(x, y, 2 + (i % 3), 0, Math.PI * 2); c.fill(); }
+    c.restore();
+  }
+
   J.drawOver = function (c) {
     const fr = typeof frame !== 'undefined' ? frame : 0;
     for (const g of actors()) {
@@ -1178,6 +1516,9 @@
       }
       drawHangingSpears(c, g, s);
       drawShots(c, g, s);
+      if (s.qCharge) drawFireChargeFx(c, g, s, fr);
+      if (s.ghost) drawGhostOrbs(c, g, s, fr);
+      if (s.ult) drawUltFx(c, g, s, fr);
     }
     for (const t of J.victims.slice()) drawVictimStatus(c, t, fr);
   };
@@ -1219,4 +1560,13 @@
   safe(() => { if (typeof buildCharButtons === 'function') buildCharButtons(); });
   // 皮肤目录（roster.js）早于本模块加载：把已经登记的李季风显示名补成正式姓名
   safe(() => { if (typeof GameRoster !== 'undefined' && GameRoster.get('jifeng')) GameRoster.get('jifeng').name = CHAR_DATA.name; });
+  // [v0.24.0] 加入联机 / 3v3 乱斗 / 无尽等共用 BW_KEYS 的编成池；单机主线不受影响
+  safe(() => {
+    if (typeof BW_KEYS !== 'undefined' && BW_KEYS.indexOf('jifeng') < 0) BW_KEYS.push('jifeng');
+    if (typeof BRAWL_HP !== 'undefined') BRAWL_HP.jifeng = 1200;
+    if (typeof BW_RANGE !== 'undefined') BW_RANGE.jifeng = 155;
+    if (typeof J_DMG !== 'undefined' && !J_DMG.jifeng) J_DMG.jifeng = 24;
+    if (typeof CHAR_OPERATION_DIFFICULTY !== 'undefined' && !CHAR_OPERATION_DIFFICULTY.jifeng) CHAR_OPERATION_DIFFICULTY.jifeng = 5;
+    if (typeof BW_KARD !== 'undefined') BW_KARD.jifeng = 'jifeng';
+  });
 })();

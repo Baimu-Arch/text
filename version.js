@@ -1,2 +1,2 @@
-window.__REMOTE_VERSION__ = "0.23.0";
-window.__REMOTE_BUILD__ = 89;
+window.__REMOTE_VERSION__ = "0.24.0";
+window.__REMOTE_BUILD__ = 90;
